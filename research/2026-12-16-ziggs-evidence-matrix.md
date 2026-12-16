@@ -13,6 +13,12 @@
 - H1: https://hexkey.app/database ; 검색 색인 19.2 표시. 개별 직스 페이지는 별도 이전 크롤링 시점, 실제 19.2 원시 필드 미확인.
 - U1: https://developer.riotgames.com/docs/tft ; 검색 색인 Unreal pipeline 개편, 직접 open은 구문서 캐시. 현행 data 접근 제약 및 등록/게임 중 동적 추천 제한을 고려. 제품 정책 승인 미완료.
 
+- T1: https://tft.tools/info/units/da_ziggs19 ; 12월16일 검색 색인에서 MagicMarksman 10 mana/attack, 1/2/3성 AD 표시 10/15/23, 이전 passive 37/56/84 확인. 직접 open 실패. AD 23은 C1의 22.5 표시 반올림 가능성, 실제 변경이라고 단정하지 않음.
+- T2: https://tftraits.com/champions/ziggs 및 https://www.tftraits.com/roles ; 12월16일 검색 색인에서 10 mana/attack, 0/50, 0.80s lock, 첫 cast 6.71s, 0.57s hit delay 및 overflow 유지라는 사이트 모델 확인. passive가 이전값이므로 현재 19.2 검증 자료 아님. C1/다른 사이트와 독립 실측 여부 미확정.
+- R2: https://teamfighttactics.leagueoflegends.com/en-au/news/game-updates/roles-revamped-and-item-changes/ ; 과거 역할 개편 공식 안내. 현행 규칙의 독립 확인과 구분.
+- C1 roles.MagicMarksman 실제 JSON: GE_Role_Marksman_Stats, ManaPerAttack AddBase 10, channel 1, ManaMax lower bound 10. 역할 레코드의 내용 확인이며 실제 엔진 적용/공격 시점은 별도.
+- T2 첫 cast 6.71s는 모델 가설로 저장. 0.80s 고정 cast window를 표시하는 T2와 공속 의존을 설명한 F1 및 C1의 reads_attack_speed=true가 충돌할 수 있음. source time definition과 거리/틱을 일치시킨 후 비교.
+
 ## 필드 증거표
 
 | 필드 / 단위 | 관측 또는 변경 목표 | 원천 | 상태 |
@@ -34,7 +40,8 @@
 | cast base duration | 0.8s | C1/F1 | 역사적; F1 0.8→0.4 AS 의존 보고 |
 | mana lock duration | 0.8 C1 / 0.78 F1 | C1/F1 | CONFLICT 또는 측정 정의 차이, 자동 평균 금지 |
 | cast lockout | 0.8333s | C1 | 역사적, 실제 상태 전이 미검증 |
-| role mana gain per hit/regen | UNKNOWN | — | blocker |
+| role mana gain per attack | 10 | C1 roles.MagicMarksman (direct), T1/T2 (search excerpts) | 역사적 명시 근거 확보, 19.2 및 지급 시점 검증 필요 |
+| role passive mana regen | 명시적 기본 regen 없음(역할 설명 범위) | C1/T2 | 실제 전역/시작/기타 공급원 미확정 |
 | base AP / crit / mitigation / caps | UNKNOWN in verified 19.2 scope | — | blocker |
 | passive damage crit eligibility / on-hit coefficient | UNKNOWN | — | blocker |
 | cast hit timing / projectile travel | UNKNOWN in target mode | — | blocker |
