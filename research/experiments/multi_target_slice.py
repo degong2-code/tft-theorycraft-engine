@@ -43,6 +43,7 @@ def target_selection(specs,mode,explicit=()):
 
 
 class SplashClock(HistoricalClock):
+    splash_at_100=SPLASH_AT_100_AP
     def __init__(self,data,s,ids,specs,mode,explicit=(),*,definitions=None,**build_options):
         selected=target_selection(specs,mode,explicit)
         super().__init__(data,s,ids,target_specs=specs,definitions=definitions,**build_options)
@@ -66,7 +67,7 @@ class SplashClock(HistoricalClock):
         packets=[Packet(action,0,self.target.uid,self.now,'primary',before-self.target.current_hp)]
         # One spell cast, distinct damage packets; no repeated mana or attack hooks.
         ap=self.actor.derived_stats().ability_power
-        raw=float(SPLASH_AT_100_AP)*ap/100
+        raw=float(self.splash_at_100)*ap/100
         for target in self.secondaries:
             assert target.alive
             before=target.current_hp

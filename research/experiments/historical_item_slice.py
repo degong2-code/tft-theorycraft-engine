@@ -76,10 +76,22 @@ class HistoricalClock(Unified):
         self.sim,self.actor,self.target=b.sim,b.actor,b.target
         self.sim.research_clock=self
         # Constructor already dispatched combat-start hooks, exactly once per copy.
-        assert len(self.actor.status_effects)==ids.count("deathcap")
+        declarative=getattr(self,"declarative_mode",False)
+        expected_start=sum(r["kind"]=="start_ap_multiplier" for i in ids
+            for r in defs[i].params.get("rules",())) if declarative else ids.count("deathcap")
+        assert len(self.actor.status_effects)==expected_start
         self.owned=[(status,s.duration+1) for status in self.actor.status_effects]
         self.schedule(F(0),"decide")
-        if ids.count("guinsoo"):
+        if declarative:
+            times=set()
+            for i in ids:
+                for rule in defs[i].params.get("rules",()):
+                    if rule["kind"]=="periodic_stat":
+                        step=F(str(rule["interval"]))
+                        times.update(step*k for k in range(1,int(s.duration//step)+1))
+            for t in sorted(times):
+                self.schedule(t,"pulse")
+        elif ids.count("guinsoo"):
             for t in range(1,int(s.duration)+1):
                 self.schedule(F(t),"pulse")
         elif ids.count("archangel"):

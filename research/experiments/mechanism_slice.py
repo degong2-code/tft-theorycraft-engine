@@ -1,0 +1,235 @@
+"""Audit22: mechanism-first declarative adapter, not a new combat engine.
+
+Strict bounded schema. Reuse the native stat/HP/mana/status/attack core.
+The old item-specific reference stays independent for migration parity.
+Only the declared finite-survival, noncritical, fixed-target scope is admitted.
+"""
+from dataclasses import fields,replace
+from fractions import Fraction as F
+from pathlib import Path
+from math import isclose,isfinite
+import json
+import sys
+from engine import effects
+from engine.combat import DamageType,EventKind
+from engine.loader import load_all
+from engine.schema import ItemDef
+from engine.native_stats import NativeStatModifier
+from engine.unit import StatusEffect
+from engine.items import ItemRegistry,ItemError
+from champion_timing_reference import Scenario
+from historical_item_slice import permanent
+from burn_slice import BurnClock,verify,SPECS
+from projectile_slice import timeline,HP
+from loadout_search import loadouts
+
+EFFECT="research_composed_effect"
+RULE_FIELDS={
+    "start_ap_multiplier":{"kind","factor"},
+    "periodic_stat":{"kind","stat","amount","interval"},
+    "attack_mana":{"kind","normal","critical"},
+    "mr_shred":{"kind","percent","duration"},
+    "burn_wound":{"kind","percent","duration","wound","label"}}
+STAT_FIELDS={"health","attack_damage_pct","ability_power","mana_regen","attack_speed_pct","damage_amp"}
+SUPPORTED_PERIODIC={"ability_power","attack_speed_pct"}
+
+def number(value,*,positive=False,max_value=None):
+    if type(value) not in (float,int) or not isfinite(value) or value<0 or (positive and value==0) or (max_value is not None and value>max_value):
+        raise ValueError("unsupported magnitude")
+    return value
+
+def compile_item(row):
+    if set(row)!={"id","name","stats","rules"} or any(type(row[x]) is not str or not row[x] for x in ("id","name")):
+        raise ValueError("unknown/missing item fields")
+    if type(row["stats"]) is not dict or set(row["stats"])-STAT_FIELDS or type(row["rules"]) is not list:
+        raise ValueError("unsupported stat or rules")
+    for v in row["stats"].values():
+        number(v)
+    rules=[]
+    for r in row["rules"]:
+        if type(r) is not dict or r.get("kind") not in RULE_FIELDS or set(r)!=RULE_FIELDS[r["kind"]]:
+            raise ValueError("unknown/missing effect fields")
+        kind=r["kind"]
+        if kind=="periodic_stat":
+            if r["stat"] not in SUPPORTED_PERIODIC:
+                raise ValueError("unsupported periodic stat")
+            number(r["amount"],positive=True);number(r["interval"],positive=True)
+            if F(str(r["interval"]))<F(1,4):
+                raise ValueError("period below supported resolution")
+        elif kind=="start_ap_multiplier":
+            if number(r["factor"],positive=True)<1:
+                raise ValueError("unsupported AP factor")
+        elif kind=="attack_mana":
+            number(r["normal"]);number(r["critical"])
+        elif kind=="mr_shred":
+            number(r["percent"],positive=True,max_value=100);number(r["duration"],positive=True)
+        elif kind=="burn_wound":
+            number(r["percent"],positive=True,max_value=100);number(r["wound"],max_value=100)
+            number(r["duration"],positive=True)
+            if type(r["label"]) is not str or not r["label"]:
+                raise ValueError("missing source label")
+        rules.append(dict(r))
+    # Single shared MR status per item index; reject ambiguous multi-writers.
+    if sum(r["kind"]=="mr_shred" for r in rules)>1:
+        raise ValueError("multiple shred writers per item unsupported")
+    return ItemDef(id=row["id"],display_name=row["name"],is_component=False,category="advanced",
+        stats=dict(row["stats"]),params={"rules":tuple(rules)},effect_id=EFFECT)
+
+def selected(ctx,kind):
+    return [(i,r) for i,r in enumerate(ctx.params["rules"]) if r["kind"]==kind]
+
+@effects.register(EFFECT,effects.EffectTrigger.ON_COMBAT_START)
+def start_effects(ctx):
+    for _,r in selected(ctx,"start_ap_multiplier"):
+        ctx.source.add_status(StatusEffect("research_permanent_item",native_modifiers=(
+            NativeStatModifier("AbilityPower","MultiplyAdditive",1,r["factor"],
+                attribute_owner="TFTDamageAttributes"),)))
+
+@effects.register(EFFECT,effects.EffectTrigger.PERIODIC)
+def periodic_effects(ctx):
+    clock=ctx.sim.research_clock
+    for i,r in selected(ctx,"periodic_stat"):
+        interval=F(str(r["interval"]))
+        if clock.now<interval or clock.now%interval:
+            continue
+        key=f"research_periodic_{i}"
+        if r["stat"]=="ability_power":
+            if effects._item_once(ctx,f"{key}_{clock.now//interval}"):
+                permanent(ctx,"AddBase",r["amount"]/100)
+        else:
+            before={id(s) for s in ctx.source.status_effects}
+            effects._stack_per_interval_value(ctx,key,r["amount"],r["stat"],float(interval),first_tick_after_interval=True)
+            for status in ctx.source.status_effects:
+                if id(status) not in before:
+                    clock.owned.append((status,clock.s.duration+1))
+
+@effects.register(EFFECT,effects.EffectTrigger.ON_ATTACK)
+def attack_effects(ctx):
+    for _,r in selected(ctx,"attack_mana"):
+        ctx.sim.grant_mana(ctx.source,r["critical"] if ctx.is_crit else r["normal"],reason="research_attack_mana")
+
+@effects.register(EFFECT,effects.EffectTrigger.ON_HIT)
+def hit_effects(ctx):
+    target=ctx.target
+    if target is None or not target.alive or not effects._admit_item_damage_packet(ctx):
+        return
+    clock=ctx.sim.research_clock
+    for r in ctx.params["rules"]:
+        if r["kind"]=="burn_wound":
+            ctx.sim.apply_burn(ctx.source,target,r["percent"]/100,r["duration"],
+                ticks_per_second=1,source_label=r["label"])
+            ctx.sim.apply_grievous_wounds(target,r["wound"]/100,r["duration"],source_label=r["label"]+"_wound")
+        elif r["kind"]=="mr_shred":
+            # Native void handler already owns projection, per-copy replace,
+            # and status identity. Supply its parameters via a context copy.
+            proxy=replace(ctx,params={**dict(ctx.params),"MRShred":r["percent"],"MRShredDuration":r["duration"]})
+            effects.void_staff(proxy)
+            for status in target.status_effects:
+                if status.source=="mr_shred" and status.provider_uid==ctx.source.uid and status.item_index==ctx.item_index:
+                    end=clock.now+F(str(r["duration"]))
+                    clock.deadlines[(target.uid,status.item_index)]=(status,end)
+                    clock.schedule(end,"expire")
+
+class DeclarativeClock(BurnClock):
+    projectile_mode=True
+    declarative_mode=True
+    def __init__(self,data,s,ids,specs,healths,*,definitions,splash_at_100=F(105)):
+        self.flight_deadlines={}
+        self.max_in_flight=0
+        self.splash_at_100=splash_at_100
+        self.hit_rules=any(r["kind"] in ("mr_shred","burn_wound") for i in ids for r in definitions[i].params["rules"])
+        super().__init__(data,s,ids,specs,healths,definitions=definitions)
+    def spell_packet(self,target,raw,label):
+        # Zero coefficient means no damage packet, not a zero-damage proc.
+        if raw==0:
+            return
+        self.sim.deal_damage(self.actor,target,raw,DamageType.MAGIC,
+            source_label=label,can_crit=False,trigger_effects=self.hit_rules)
+    def run(self):
+        result=super().run()
+        assert set(self.flight_deadlines)=={id(p) for p in self.sim.projectiles}
+        assert all(t>self.s.duration for t in self.flight_deadlines.values())
+        return result
+
+def profile(row):
+    wanted={f.name for f in fields(Scenario)}
+    if set(row)!=wanted|{"splash_at_100","evidence"}:
+        raise ValueError("profile schema mismatch")
+    args={k:(F(row[k]) if type(row[k]) is str else row[k]) for k in wanted}
+    s=Scenario(**args)
+    coefficient=F(row["splash_at_100"])
+    if coefficient<0 or type(row["evidence"]) is not str or not row["evidence"]:
+        raise ValueError("invalid profile")
+    return s,coefficient
+
+def summary(data,s,ids,defs,coefficient=F(105)):
+    c=DeclarativeClock(data,s,ids,SPECS,HP,definitions=defs,splash_at_100=coefficient)
+    try:
+        c.run()
+        logs=[e for e in c.sim.log.events if e.actor==c.actor.uid and e.kind==EventKind.DAMAGE]
+        return {"total_dps":sum(h-t.current_hp for h,t in zip(HP,c.targets))/float(s.duration),
+            "primary_dps":(HP[0]-c.target.current_hp)/float(s.duration),
+            "end_as":c.actor.derived_stats().attack_speed,"end_ap":c.actor.derived_stats().ability_power,
+            "mana":c.actor.current_mana,"attacks":sum(e.detail["via"]=="auto" for e in logs),
+            "casts":sum(e.detail["via"]=="research_cast" for e in logs)}
+    finally:
+        c.sim._dispose_native_levels()
+
+def main(path):
+    content=json.loads(Path(__file__).with_name("mechanism_catalog.json").read_text())
+    assert content["schema_version"]==1 and content["scope"]=="historical_19_1c_hypothesis_only"
+    defs={k:compile_item(v) for k,v in content["items"].items()}
+    data=load_all(path)
+    registry=ItemRegistry({**data.items,**{d.id:d for d in defs.values()}},data.config.max_items_per_unit)
+    def legal(ids):
+        try:
+            registry.validate_loadout(tuple(defs[i].id for i in ids))
+        except ItemError:
+            return False
+        return True
+    ids_list=tuple(ids for k in range(4) for ids in loadouts(defs,k,(),legal))
+    assert len(ids_list)==120
+    # Include reversed dual burn order, because dispatch order matters.
+    ids_list+=tuple(tuple(reversed(ids)) for ids in ids_list if "red" in ids and "morello" in ids)
+    assert len(ids_list)==128
+    s,coef=profile(content["profiles"]["ziggs_historical"])
+    factory=lambda data,s,ids,specs,hp:DeclarativeClock(data,s,ids,specs,hp,definitions=defs,splash_at_100=coef)
+    counts=0
+    for seconds in (10,30):
+        for ids in ids_list:
+            verify(data,replace(s,duration=F(seconds)),ids,SPECS,HP,clock_cls=factory,trace_model=timeline,splash_at_100=coef)
+            counts+=1
+    # Same displayed stats, different behavior profiles, no champion code.
+    results={}
+    for key in content["profiles"]:
+        p,c=profile(content["profiles"][key])
+        results[key]=summary(data,p,("shojin","archangel","guinsoo"),defs,c)
+    a,b,c=results.values()
+    assert a["total_dps"]!=b["total_dps"]
+    assert isclose(a["primary_dps"],c["primary_dps"],abs_tol=.001) and a["total_dps"]>c["total_dps"]
+    # Novel item definition: two periodic rules, different intervals, and mana.
+    # No new hook or conditional item-ID branch. Test analytically at t=10.
+    extra=compile_item({"id":"SYNTHETIC_NEW","name":"Synthetic mixed effect","stats":{},
+        "rules":[{"kind":"periodic_stat","stat":"ability_power","amount":10,"interval":2},
+                 {"kind":"periodic_stat","stat":"attack_speed_pct","amount":.1,"interval":3},
+                 {"kind":"attack_mana","normal":3,"critical":6}]})
+    custom=summary(data,s,("custom",),{**defs,"custom":extra})
+    assert isclose(custom["end_ap"],150,abs_tol=.001) and isclose(custom["end_as"],.91,abs_tol=1e-6)
+    # Fail closed on unknown effect/field/stat/malformed interval.
+    bad=[{"kind":"unknown"},{"kind":"periodic_stat","stat":"attack_speed_pct","amount":.1,"interval":0},
+         {"kind":"attack_mana","normal":3,"critical":6,"typo":1},
+         {"kind":"periodic_stat","stat":"unsupported","amount":1,"interval":1}]
+    for rule in bad:
+        try:
+            compile_item({"id":"BAD","name":"bad","stats":{},"rules":[rule]})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("unsupported rule accepted")
+    print(json.dumps({"cases":counts+len(results)+1+len(bad),"parity_cases":counts,
+        "profiles":results,"synthetic_composed":custom,"invalid_rejected":len(bad),
+        "global_search_blocked":True,"product_release_allowed":False,
+        "scope":"declarative_historical_parity_noncritical_only","status":"PASS"},sort_keys=True))
+
+if __name__=="__main__":
+    main(sys.argv[1])

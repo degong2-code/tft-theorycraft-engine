@@ -110,7 +110,7 @@ class BurnClock(SplashClock):
         self.sim.t=float(t)
         self.expire()
 
-def reference(s,ids,specs,healths,*,trace_model=None):
+def reference(s,ids,specs,healths,*,trace_model=None,splash_at_100=F(105)):
     n,v,r=(ids.count(i) for i in ("morello","void","red"))
     if trace_model is None:
         trace,ap,mana=oracle(timing(s,ids),ids,
@@ -135,7 +135,7 @@ def reference(s,ids,specs,healths,*,trace_model=None):
         if k=="cast_hit":
             for i,(slot,_,mr) in enumerate(specs[1:],1):
                 if independent_adjacent(slot,specs[0][0]):
-                    hit(t,i,"research_splash",d*105/s.active)
+                    hit(t,i,"research_splash",d*splash_at_100/s.active)
     # Upstream equal-strength policy is last dispatched burn wins, duration
     # replaced but phase retained. Wound remains strongest across statuses.
     # Treat ordered copies explicitly; never assume permutation invariance.
@@ -168,8 +168,8 @@ def reference(s,ids,specs,healths,*,trace_model=None):
         raise FiniteHealthBoundary("oracle predicts target death; no censored ranking")
     return rows,totals,ap,mana,wound_end,burn_end,shred_end
 
-def verify(data,s,ids,specs,healths,*,clock_cls=BurnClock,trace_model=None):
-    want,expected,ap,mana,wound_end,burn_end,shred_end=reference(s,ids,specs,healths,trace_model=trace_model)
+def verify(data,s,ids,specs,healths,*,clock_cls=BurnClock,trace_model=None,splash_at_100=F(105)):
+    want,expected,ap,mana,wound_end,burn_end,shred_end=reference(s,ids,specs,healths,trace_model=trace_model,splash_at_100=splash_at_100)
     c=clock_cls(data,s,ids,specs,healths)
     try:
         c.run()
