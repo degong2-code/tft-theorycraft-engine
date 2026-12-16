@@ -43,9 +43,9 @@ def target_selection(specs,mode,explicit=()):
 
 
 class SplashClock(HistoricalClock):
-    def __init__(self,data,s,ids,specs,mode,explicit=()):
+    def __init__(self,data,s,ids,specs,mode,explicit=(),*,definitions=None):
         selected=target_selection(specs,mode,explicit)
-        super().__init__(data,s,ids,target_specs=specs)
+        super().__init__(data,s,ids,target_specs=specs,definitions=definitions)
         self.targets=tuple(self.sim.teams[1])
         assert self.targets[0] is self.target
         self.secondaries=tuple(u for u,(slot,_,_) in zip(self.targets[1:],specs[1:])
@@ -54,10 +54,15 @@ class SplashClock(HistoricalClock):
         self.proc_ledger=ProcLedger()
         self.proc_rules=()
         self.damage_packets=[]
+        self.committed_impacts=set()
     def cast_impact(self,damage,cast_id):
         action=Action(self.actor.uid,cast_id,'cast')
+        if action in self.committed_impacts:
+            raise ValueError('duplicate cast impact before damage')
+        assert all(t.alive for t in (self.target,*self.secondaries))
+        self.committed_impacts.add(action)
         before=self.target.current_hp
-        super().cast_impact(damage,cast_id)
+        self.spell_packet(self.target,damage,'research_cast')
         packets=[Packet(action,0,self.target.uid,self.now,'primary',before-self.target.current_hp)]
         # One spell cast, distinct damage packets; no repeated mana or attack hooks.
         ap=self.actor.derived_stats().ability_power
@@ -65,8 +70,7 @@ class SplashClock(HistoricalClock):
         for target in self.secondaries:
             assert target.alive
             before=target.current_hp
-            self.sim.deal_damage(self.actor,target,raw,DamageType.MAGIC,
-                source_label="research_splash",can_crit=False,trigger_effects=False)
+            self.spell_packet(target,raw,"research_splash")
             loss=before-target.current_hp
             self.splash_events.append((self.now,target.uid,raw,loss))
             packets.append(Packet(action,len(packets),target.uid,self.now,'secondary',loss))
@@ -75,6 +79,10 @@ class SplashClock(HistoricalClock):
         grants=self.proc_ledger.route(packets,self.proc_rules)
         self.damage_packets.extend(packets)
         self.on_scoped_procs(grants)
+
+    def spell_packet(self,target,raw,label):
+        self.sim.deal_damage(self.actor,target,raw,DamageType.MAGIC,
+            source_label=label,can_crit=False,trigger_effects=False)
 
     def on_scoped_procs(self,grants):
         if grants:
