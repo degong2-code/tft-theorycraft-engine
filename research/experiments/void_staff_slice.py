@@ -14,7 +14,7 @@ from engine.combat import DamageType,EventKind
 from engine.loader import load_all
 from engine.schema import ItemDef
 from champion_timing_reference import historical
-from historical_item_slice import oracle
+from historical_item_slice import oracle,catalog
 from multi_target_slice import SplashClock
 
 ID="research_s19_void_staff"
@@ -35,11 +35,12 @@ def shred(ctx):
             clock.deadlines[(target.uid,status.item_index)]=(status,clock.now+5)
             clock.schedule(clock.now+5,"expire")
 
-class VoidClock(SplashClock):
-    def __init__(self,data,s,copies,specs):
+class ShredClock(SplashClock):
+    """Common four-item path; only Void Staff owns target statuses here."""
+    def __init__(self,data,s,ids,specs,mode="adjacent",explicit=()):
         self.deadlines={}
-        super().__init__(data,s,("void",)*copies,specs,"adjacent",definitions={"void":ITEM})
-        self.copies=copies
+        self.copies=ids.count("void")
+        super().__init__(data,s,ids,specs,mode,explicit,definitions={**catalog(),"void":ITEM})
     def expire(self):
         super().expire()
         for target in self.targets:
@@ -54,7 +55,11 @@ class VoidClock(SplashClock):
     def spell_packet(self,target,raw,label):
         # Enable only actual registered Void Staff outgoing hook in this scope.
         self.sim.deal_damage(self.actor,target,raw,DamageType.MAGIC,source_label=label,
-            can_crit=False,trigger_effects=True)
+            can_crit=False,trigger_effects=bool(self.copies))
+
+class VoidClock(ShredClock):
+    def __init__(self,data,s,copies,specs):
+        super().__init__(data,s,("void",)*copies,specs)
 
 SPECS=(((0,3),100.,100.),((0,2),0.,100.),((0,4),0.,50.),((0,0),0.,100.))
 

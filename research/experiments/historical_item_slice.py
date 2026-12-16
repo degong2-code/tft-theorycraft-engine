@@ -84,11 +84,11 @@ class HistoricalClock(Unified):
             for i in range(1,int(s.duration*4)+1):
                 self.schedule(F(i,4),"regen")
 
-def oracle(s,ids,*,regen_rate=None):
+def oracle(s,ids,*,regen_rate=None,flat_ap=0):
     """Independent rational ledger; advance regen between action boundaries."""
     r,j,a=(ids.count(i) for i in ("deathcap","shojin","archangel"))
     def ap(t):
-        return (100+60*r+18*j+30*a+20*a*(t//5))*(1+F(15*r,100))
+        return (100+60*r+18*j+30*a+20*a*(t//5)+flat_ap)*(1+F(15*r,100))
     ad=s.ad*(1+F(18*j,100))
     regen= j+a if regen_rate is None else regen_rate
     now=lock=F(0)
