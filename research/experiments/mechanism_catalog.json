@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "scope": "historical_19_1c_hypothesis_only",
+  "items": {
+    "deathcap": {
+      "id": "DA_RabadonsDeathcap",
+      "name": "Rabadon's Deathcap",
+      "stats": {
+        "ability_power": 60
+      },
+      "rules": [
+        {
+          "kind": "start_ap_multiplier",
+          "factor": 1.15
+        }
+      ]
+    },
+    "shojin": {
+      "id": "DA_SpearOfShojin",
+      "name": "Spear of Shojin",
+      "stats": {
+        "attack_damage_pct": 0.18,
+        "ability_power": 18,
+        "mana_regen": 1
+      },
+      "rules": [
+        {
+          "kind": "attack_mana",
+          "normal": 5,
+          "critical": 5
+        }
+      ]
+    },
+    "archangel": {
+      "id": "DA_ArchangelsStaff",
+      "name": "Archangel's Staff",
+      "stats": {
+        "ability_power": 30,
+        "mana_regen": 1
+      },
+      "rules": [
+        {
+          "kind": "periodic_stat",
+          "stat": "ability_power",
+          "amount": 20,
+          "interval": 5
+        }
+      ]
+    },
+    "guinsoo": {
+      "id": "DA_GuinsoosRageblade",
+      "name": "Guinsoo's Rageblade",
+      "stats": {
+        "ability_power": 10,
+        "attack_speed_pct": 0.1
+      },
+      "rules": [
+        {
+          "kind": "periodic_stat",
+          "stat": "attack_speed_pct",
+          "amount": 0.07,
+          "interval": 1
+        }
+      ]
+    },
+    "void": {
+      "id": "DA_VoidStaff",
+      "name": "Void Staff",
+      "stats": {
+        "ability_power": 35,
+        "attack_speed_pct": 0.15,
+        "mana_regen": 1
+      },
+      "rules": [
+        {
+          "kind": "mr_shred",
+          "percent": 30,
+          "duration": 5
+        }
+      ]
+    },
+    "morello": {
+      "id": "DA_Morellonomicon",
+      "name": "Morellonomicon",
+      "stats": {
+        "health": 150,
+        "ability_power": 20,
+        "mana_regen": 1
+      },
+      "rules": [
+        {
+          "kind": "burn_wound",
+          "percent": 1,
+          "duration": 10,
+          "wound": 33,
+          "label": "morellonomicon"
+        }
+      ]
+    },
+    "red": {
+      "id": "DA_RedBuff",
+      "name": "Red Buff",
+      "stats": {
+        "attack_speed_pct": 0.45,
+        "damage_amp": 0.03
+      },
+      "rules": [
+        {
+          "kind": "burn_wound",
+          "percent": 1,
+          "duration": 5,
+          "wound": 33,
+          "label": "red_buff"
+        }
+      ]
+    }
+  },
+  "profiles": {
+    "ziggs_historical": {
+      "duration": "10",
+      "period": "10/7",
+      "windup": ".4",
+      "flight": ".17",
+      "recovery": ".43",
+      "cast_action": ".8",
+      "cast_effect_delay": ".8",
+      "mana_lock": ".8",
+      "starting_mana": 0,
+      "mana_cost": 50,
+      "mana_per_hit": 10,
+      "ad": "15",
+      "passive": "56",
+      "active": "235",
+      "splash_at_100": "105",
+      "evidence": "audit19-21 historical timing hypothesis"
+    },
+    "same_stats_slow_cast": {
+      "duration": "10",
+      "period": "10/7",
+      "windup": ".4",
+      "flight": ".17",
+      "recovery": ".43",
+      "cast_action": "1.6",
+      "cast_effect_delay": "1.6",
+      "mana_lock": ".8",
+      "starting_mana": 0,
+      "mana_cost": 50,
+      "mana_per_hit": 10,
+      "ad": "15",
+      "passive": "56",
+      "active": "235",
+      "splash_at_100": "105",
+      "evidence": "synthetic timing-only counterexample; not an actual champion"
+    },
+    "same_stats_no_splash": {
+      "duration": "10",
+      "period": "10/7",
+      "windup": ".4",
+      "flight": ".17",
+      "recovery": ".43",
+      "cast_action": ".8",
+      "cast_effect_delay": ".8",
+      "mana_lock": ".8",
+      "starting_mana": 0,
+      "mana_cost": 50,
+      "mana_per_hit": 10,
+      "ad": "15",
+      "passive": "56",
+      "active": "235",
+      "splash_at_100": "0",
+      "evidence": "synthetic splash coefficient only"
+    }
+  }
+}

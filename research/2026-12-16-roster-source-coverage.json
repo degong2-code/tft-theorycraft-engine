@@ -1,0 +1,1605 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-16",
+  "scope": "source_coverage_audit_not_runtime_profile",
+  "sources": {
+    "baseline": {
+      "repository": "nkhoit/tftkit",
+      "commit": "9797d3b2a47047b6da900d13363794785dca3974",
+      "blob": "39016b0a46bac44807705d8c1e8be0013f219f11",
+      "path": "web/traits/sets/19/data.json",
+      "reported_game_build": "16.23.1",
+      "built_at": "2026-12-01T23:20:18+00:00",
+      "rights": "unresolved; no numeric source dataset reproduced"
+    },
+    "historical": {
+      "repository": "carsonhu/tftsimulator",
+      "commit": "f04d3276e695eebd4fe7f57f826f0dc1402fb978",
+      "blob": "013c3d134eb6b6c71a90958c893c56211c4ba634",
+      "build": "rls-19.1.0.6110175.Set19.Shipping.live",
+      "rights": "unresolved"
+    },
+    "patch": {
+      "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+      "published_utc": "2026-12-15T19:00:00Z",
+      "scope": "documented delta only; not complete current build"
+    }
+  },
+  "counts": {
+    "roster": 94,
+    "exact_id": 77,
+    "alias_candidates": 2,
+    "unmatched_without_candidate": 15,
+    "exact_timing_pair": 75,
+    "live_verified": 0
+  },
+  "roster": {
+    "DA_Elise19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Gnar19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Katarina19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Kayn19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Kennen19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Kobuko19": {
+      "historical_exact_shop_id": false,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": false,
+      "profile_live_verified": false
+    },
+    "DA_Lillia19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Neeko19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Olaf19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Sett19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Taric19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Varus19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Yunara19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Ziggs19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Zoe19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Annie19": {
+      "historical_exact_shop_id": false,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": false,
+      "profile_live_verified": false
+    },
+    "DA_Ashe19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Camille19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Ezreal19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Gragas19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Illaoi19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Jax19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Karthus19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Lucian19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Lulu19": {
+      "historical_exact_shop_id": false,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": false,
+      "profile_live_verified": false
+    },
+    "DA_Lux19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Nasus19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Qiyana19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_RenataGlasc19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Renekton19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Samira19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Seraphine19_Indie": {
+      "historical_exact_shop_id": false,
+      "alias_candidates": [
+        "DA_SeraphineIndie19"
+      ],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": false,
+      "profile_live_verified": false
+    },
+    "DA_Tristana19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Amumu19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Bard19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Braum19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Briar19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Draven19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Ekko19": {
+      "historical_exact_shop_id": false,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": false,
+      "profile_live_verified": false
+    },
+    "DA_Evelynn19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Galio19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_KSante19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Kaisa19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Malzahar19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Senna19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Swain19": {
+      "historical_exact_shop_id": false,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": false,
+      "profile_live_verified": false
+    },
+    "DA_Syndra19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Tibbers19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Viego19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_19_Ahri": {
+      "historical_exact_shop_id": false,
+      "alias_candidates": [
+        "DA_Ahri19"
+      ],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": false,
+      "profile_live_verified": false
+    },
+    "DA_Alistar19": {
+      "historical_exact_shop_id": false,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": false,
+      "profile_live_verified": false
+    },
+    "DA_Alune19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Aurora19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Garen19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Graves19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Jhin19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Jinx19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Kayle19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Leona19": {
+      "historical_exact_shop_id": false,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": false,
+      "profile_live_verified": false
+    },
+    "DA_Locke19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Mel19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Shyvana19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Thresh19": {
+      "historical_exact_shop_id": false,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": false,
+      "profile_live_verified": false
+    },
+    "DA_Vayne19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Wukong19": {
+      "historical_exact_shop_id": false,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": false,
+      "profile_live_verified": false
+    },
+    "DA_Xayah19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Yasuo19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Yone19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Yorick19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Yuumi19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Zac19": {
+      "historical_exact_shop_id": false,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": false,
+      "profile_live_verified": false
+    },
+    "DA_AkaliKDA19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Akali_TrueDamage19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Aphelios19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_DrMundo19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Gwen19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Janna19": {
+      "historical_exact_shop_id": false,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": false,
+      "profile_live_verified": false
+    },
+    "DA_LeeSin19": {
+      "historical_exact_shop_id": false,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": false,
+      "profile_live_verified": false
+    },
+    "DA_MissFortune19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Mordekaiser19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Nidalee19": {
+      "historical_exact_shop_id": false,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": false,
+      "profile_live_verified": false
+    },
+    "DA_Nunu19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": false,
+      "profile_live_verified": false
+    },
+    "DA_Pyke19": {
+      "historical_exact_shop_id": false,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": false,
+      "profile_live_verified": false
+    },
+    "DA_Rell19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Taliyah19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Teemo19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_TwistedFate19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Vi19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Vladimir19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Zeri19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_BaronNashor19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Rakan19": {
+      "historical_exact_shop_id": false,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": false,
+      "profile_live_verified": false
+    },
+    "DA_Smeech19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": true,
+      "profile_live_verified": false
+    },
+    "DA_Sona19": {
+      "historical_exact_shop_id": true,
+      "alias_candidates": [],
+      "baseline_fields": {
+        "hpStars": true,
+        "adStars": true,
+        "as": true,
+        "armor": true,
+        "mr": true,
+        "range": true
+      },
+      "mana_present": true,
+      "ability_description_present": true,
+      "raw_attack_launch_and_length_present": false,
+      "profile_live_verified": false
+    }
+  },
+  "official_delta_examples": [
+    {
+      "id": "DA_Ziggs19",
+      "field": "passive_ap_coeff_percent_by_star",
+      "before": [
+        37,
+        56,
+        84
+      ],
+      "after": [
+        33,
+        50,
+        75
+      ],
+      "status": "DOCUMENTED_PATCH_DELTA"
+    },
+    {
+      "id": "DA_AdaptiveHelm",
+      "field": "frontline_resist_bonus_each",
+      "before": 30,
+      "after": 35,
+      "status": "DOCUMENTED_PATCH_DELTA"
+    },
+    {
+      "id": "DA_DragonsClaw",
+      "field": "max_hp_ratio_percent",
+      "before": 6,
+      "after": 9,
+      "status": "DOCUMENTED_PATCH_DELTA"
+    },
+    {
+      "id": "DA_NashorsTooth",
+      "field": "attack_speed_bonus_percent",
+      "before": 10,
+      "after": 15,
+      "status": "DOCUMENTED_PATCH_DELTA"
+    },
+    {
+      "id": "DA_SteadfastHeart",
+      "field": "health",
+      "before": 250,
+      "after": 300,
+      "status": "DOCUMENTED_PATCH_DELTA"
+    },
+    {
+      "id": "Aurora",
+      "field": "auto_projectile_speed",
+      "before": null,
+      "after": null,
+      "direction": "increased",
+      "status": "NUMERIC_VALUE_UNKNOWN"
+    }
+  ],
+  "admission": {
+    "alias_auto_join": false,
+    "patch_delta_auto_apply": false,
+    "live_profile_count": 0,
+    "global_search_blocked": true
+  }
+}

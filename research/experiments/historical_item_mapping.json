@@ -1,0 +1,563 @@
+{
+  "schema_version": 1,
+  "scope": "historical_19_1c_mapping_not_live_verified",
+  "source": {
+    "repository": "carsonhu/tftsimulator",
+    "commit": "f04d3276e695eebd4fe7f57f826f0dc1402fb978",
+    "blob": "013c3d134eb6b6c71a90958c893c56211c4ba634",
+    "build": "rls-19.1.0.6110175.Set19.Shipping.live",
+    "note": "normalized numerical facts and proposed rule mappings only; no raw build redistribution; public descriptions crosscheck not live verification"
+  },
+  "items": {
+    "DA_AdaptiveHelm": {
+      "scope": "FIXED_PROFILE_CANDIDATE",
+      "record": {
+        "id": "DA_AdaptiveHelm",
+        "name": "Adaptive Helm",
+        "stats": {
+          "magic_resist": 20,
+          "mana_regen": 3
+        },
+        "rules": [
+          {
+            "kind": "mana_gain_multiplier",
+            "factor": 1.15
+          },
+          {
+            "kind": "role_stats",
+            "roles": [
+              "Tank",
+              "Fighter"
+            ],
+            "matching": {
+              "armor": 30,
+              "magic_resist": 30
+            },
+            "otherwise": {
+              "attack_damage_pct": 0.1,
+              "ability_power": 10
+            }
+          }
+        ]
+      },
+      "source_fields": [
+        "ADForOthers",
+        "APForOthers",
+        "ArmorForTanksandFighters",
+        "MagicResistBase",
+        "ManaMultiplierFromAllSources",
+        "ManaRegenBase",
+        "MRForTanksandFighters"
+      ],
+      "uncertainty": [
+        "historical frontline 30, current public 35; mana source policy unverified"
+      ]
+    },
+    "DA_ArchangelsStaff": {
+      "scope": "EXISTING_HISTORICAL_PARITY",
+      "catalog_key": "archangel"
+    },
+    "DA_Bloodthirster": {
+      "scope": "RULE_GAP",
+      "source_fields": [
+        "AdditionalOmnivamp",
+        "BaseAD",
+        "BaseAP",
+        "BaseMagicResist",
+        "BaseOmnivamp",
+        "Duration",
+        "ShieldMaxHealthRatio",
+        "ThresholdMaxHealthRatio"
+      ],
+      "blockers": [
+        "omnivamp",
+        "timed shield",
+        "threshold-linked omnivamp grant"
+      ]
+    },
+    "DA_BlueBuff": {
+      "scope": "FIXED_PROFILE_CANDIDATE",
+      "record": {
+        "id": "DA_BlueBuff",
+        "name": "Blue Buff",
+        "stats": {
+          "attack_damage_pct": 0.15,
+          "ability_power": 15,
+          "mana_regen": 6
+        },
+        "rules": [
+          {
+            "kind": "initial_mana",
+            "amount": 10
+          }
+        ]
+      },
+      "source_fields": [
+        "ManaRegen",
+        "Base_AP",
+        "Base_AD",
+        "StartingMana"
+      ],
+      "uncertainty": [
+        "initial grant after all multipliers; actual source-specific overflow/order unverified"
+      ]
+    },
+    "DA_BrambleVest": {
+      "scope": "SOURCE_MISSING",
+      "blockers": [
+        "historical numeric record absent; obtain versioned source",
+        "max_health_multiplier",
+        "incoming_damage_modifier",
+        "retaliate",
+        "cooldown",
+        "aoe_select"
+      ]
+    },
+    "DA_Crownguard": {
+      "scope": "SOURCE_MISSING",
+      "blockers": [
+        "historical numeric record absent; obtain versioned source",
+        "shield",
+        "healing_shield_multiplier"
+      ]
+    },
+    "DA_Deathblade": {
+      "scope": "FIXED_PROFILE_CANDIDATE",
+      "record": {
+        "id": "DA_Deathblade",
+        "name": "Deathblade",
+        "stats": {
+          "attack_damage_pct": 0.6
+        },
+        "rules": [
+          {
+            "kind": "start_stat_multiplier",
+            "stat": "attack_damage",
+            "factor": 1.15,
+            "stacking": "additive"
+          }
+        ]
+      },
+      "source_fields": [
+        "AttackDamage",
+        "ADMultiplier"
+      ],
+      "uncertainty": [
+        "all-source normalized AD multiplier; multi-copy stacking remains historical hypothesis"
+      ]
+    },
+    "DA_DragonsClaw": {
+      "scope": "SOURCE_MISSING",
+      "blockers": [
+        "historical numeric record absent; obtain versioned source",
+        "max_health_multiplier",
+        "periodic_heal"
+      ]
+    },
+    "DA_EdgeOfNight": {
+      "scope": "RULE_GAP",
+      "source_fields": [
+        "Armor",
+        "AttackDamage",
+        "UntargetableDuration",
+        "HPPercentageToProcAt",
+        "AbilityPower",
+        "AttackSpeed",
+        "MissingHPHeal"
+      ],
+      "blockers": [
+        "health threshold untargetable",
+        "cleanse",
+        "missing-health heal"
+      ]
+    },
+    "DA_Evenshroud": {
+      "scope": "SOURCE_MISSING",
+      "blockers": [
+        "historical numeric record absent; obtain versioned source",
+        "aura_resist_reduction",
+        "timed_stat"
+      ]
+    },
+    "DA_GargoyleStoneplate": {
+      "scope": "SOURCE_MISSING",
+      "blockers": [
+        "historical numeric record absent; obtain versioned source",
+        "target_count_stats"
+      ]
+    },
+    "DA_GiantSlayer": {
+      "scope": "COMPILE_ONLY",
+      "record": {
+        "id": "DA_GiantSlayer",
+        "name": "Giant Slayer",
+        "stats": {
+          "attack_damage_pct": 0.15,
+          "ability_power": 15,
+          "attack_speed_pct": 0.15,
+          "damage_amp": 0.15
+        },
+        "rules": [
+          {
+            "kind": "target_role_amp",
+            "roles": [
+              "Tank"
+            ],
+            "factor": 1.15
+          }
+        ]
+      },
+      "source_fields": [
+        "AttackSpeed",
+        "AbilityPower",
+        "AttackDamage",
+        "OutgoingDamageMultiplier",
+        "AmpRatioAgainstTanks"
+      ],
+      "uncertainty": [
+        "additional amp represented as compound candidate only; additive/packet scope unresolved"
+      ]
+    },
+    "DA_GuinsoosRageblade": {
+      "scope": "EXISTING_HISTORICAL_PARITY",
+      "catalog_key": "guinsoo"
+    },
+    "DA_HandOfJustice": {
+      "scope": "RULE_GAP",
+      "source_fields": [
+        "CritChanceBase",
+        "ManaRegenBase",
+        "APBase",
+        "ADBase",
+        "HealthThreshold",
+        "OmnivampBase"
+      ],
+      "blockers": [
+        "HP-dependent stat switch",
+        "omnivamp"
+      ]
+    },
+    "DA_HextechGunblade": {
+      "scope": "RULE_GAP",
+      "source_fields": [
+        "BaseAP",
+        "BaseAD",
+        "DamageToHealRatio",
+        "BaseOmnivamp",
+        "BaseManaRegen"
+      ],
+      "blockers": [
+        "ally selector",
+        "ally damage-fraction healing",
+        "omnivamp"
+      ]
+    },
+    "DA_InfinityEdge": {
+      "scope": "COMPILE_ONLY",
+      "record": {
+        "id": "DA_InfinityEdge",
+        "name": "Infinity Edge",
+        "stats": {
+          "attack_damage_pct": 0.35,
+          "crit_chance": 0.35
+        },
+        "rules": [
+          {
+            "kind": "precision",
+            "extra_crit_damage": 0.1
+          }
+        ]
+      },
+      "source_fields": [
+        "CriticalStrikeChance",
+        "AttackDamage"
+      ],
+      "uncertainty": [
+        "extra Precision from public description; base crit/overcap/packet correlation not integrated"
+      ]
+    },
+    "DA_IonicSpark": {
+      "scope": "SOURCE_MISSING",
+      "blockers": [
+        "historical numeric record absent; obtain versioned source",
+        "aura_resist_reduction",
+        "enemy_cast_damage",
+        "aoe_select"
+      ]
+    },
+    "DA_JeweledGauntlet": {
+      "scope": "COMPILE_ONLY",
+      "record": {
+        "id": "DA_JeweledGauntlet",
+        "name": "Jeweled Gauntlet",
+        "stats": {
+          "ability_power": 35,
+          "crit_chance": 0.35
+        },
+        "rules": [
+          {
+            "kind": "precision",
+            "extra_crit_damage": 0.1
+          }
+        ]
+      },
+      "source_fields": [
+        "Base_CritChance",
+        "Base_AP"
+      ],
+      "uncertainty": [
+        "extra Precision from public description; base crit/overcap/packet correlation not integrated"
+      ]
+    },
+    "DA_KrakensFury": {
+      "scope": "COMPILE_ONLY",
+      "record": {
+        "id": "DA_KrakensFury",
+        "name": "Kraken's Fury",
+        "stats": {
+          "attack_speed_pct": 0.1,
+          "magic_resist": 20,
+          "attack_damage_pct": 0.1
+        },
+        "rules": [
+          {
+            "kind": "event_stat_stack",
+            "event": "attack_landed",
+            "stats": {
+              "attack_damage_pct": 0.035
+            },
+            "cap": 15,
+            "duration": null,
+            "capstone": {
+              "attack_speed_pct": 0.15
+            }
+          }
+        ]
+      },
+      "source_fields": [
+        "ADCounter",
+        "Base_AS",
+        "Base_MR",
+        "Base_AD",
+        "StackCounter",
+        "Bonus_AS",
+        "MaxStacks"
+      ],
+      "uncertainty": [
+        "capstone attack cadence integration and actual trigger moment pending"
+      ]
+    },
+    "DA_LastWhisper": {
+      "scope": "COMPILE_ONLY",
+      "record": {
+        "id": "DA_LastWhisper",
+        "name": "Last Whisper",
+        "stats": {
+          "attack_speed_pct": 0.2,
+          "attack_damage_pct": 0.15,
+          "crit_chance": 0.2
+        },
+        "rules": [
+          {
+            "kind": "armor_shred",
+            "percent": 30,
+            "duration": 3
+          }
+        ]
+      },
+      "source_fields": [
+        "AttackSpeed",
+        "AttackDamage",
+        "CritChance",
+        "SunderPercent",
+        "SunderDuration"
+      ],
+      "uncertainty": [
+        "armor shred packet probe only; stochastic timeline integration pending"
+      ]
+    },
+    "DA_Morellonomicon": {
+      "scope": "EXISTING_HISTORICAL_PARITY",
+      "catalog_key": "morello"
+    },
+    "DA_NashorsTooth": {
+      "scope": "COMPILE_ONLY",
+      "record": {
+        "id": "DA_NashorsTooth",
+        "name": "Nashor's Tooth",
+        "stats": {
+          "health": 150,
+          "attack_speed_pct": 0.1,
+          "ability_power": 15,
+          "crit_chance": 0.2
+        },
+        "rules": [
+          {
+            "kind": "attack_mana",
+            "normal": 2,
+            "critical": 4
+          }
+        ]
+      },
+      "source_fields": [
+        "HealthBase",
+        "AttackSpeedBase",
+        "AbilityPowerBase",
+        "ManaPerAttack",
+        "ManaPerAttack_BonusOnCrit",
+        "CritChance",
+        "Default_CritBonus"
+      ],
+      "uncertainty": [
+        "historical AS10 not current AS15; dynamic crit/cadence integration and actual crit mana timing unverified"
+      ]
+    },
+    "DA_ProtectorsVow": {
+      "scope": "SOURCE_MISSING",
+      "blockers": [
+        "historical numeric record absent; obtain versioned source",
+        "initial_mana",
+        "hp_threshold",
+        "shield"
+      ]
+    },
+    "DA_Quicksilver": {
+      "scope": "RULE_GAP",
+      "source_fields": [
+        "Base_MagicResist",
+        "Base_AttackSpeed",
+        "EffectDuration",
+        "StackFrequency",
+        "Base_CritChance",
+        "StacksToAtkSpd"
+      ],
+      "blockers": [
+        "timed crowd-control immunity",
+        "crit+periodic AS timeline"
+      ]
+    },
+    "DA_RabadonsDeathcap": {
+      "scope": "EXISTING_HISTORICAL_PARITY",
+      "catalog_key": "deathcap"
+    },
+    "DA_RedBuff": {
+      "scope": "EXISTING_HISTORICAL_PARITY",
+      "catalog_key": "red"
+    },
+    "DA_SpearOfShojin": {
+      "scope": "EXISTING_HISTORICAL_PARITY",
+      "catalog_key": "shojin"
+    },
+    "DA_SpiritVisage": {
+      "scope": "SOURCE_MISSING",
+      "blockers": [
+        "historical numeric record absent; obtain versioned source",
+        "periodic_heal",
+        "incoming_damage_modifier"
+      ]
+    },
+    "DA_SteadfastHeart": {
+      "scope": "SOURCE_MISSING",
+      "blockers": [
+        "historical numeric record absent; obtain versioned source",
+        "hp_conditional_stats",
+        "incoming_damage_modifier",
+        "critical_random"
+      ]
+    },
+    "DA_SteraksGage": {
+      "scope": "RULE_GAP",
+      "source_fields": [
+        "BaseAD",
+        "BaseHealth",
+        "ShieldMaxHealthRatio",
+        "MaxHealthProcThreshold",
+        "Duration"
+      ],
+      "blockers": [
+        "threshold shield decay"
+      ]
+    },
+    "DA_StrikersFlail": {
+      "scope": "COMPILE_ONLY",
+      "record": {
+        "id": "DA_StrikersFlail",
+        "name": "Striker's Flail",
+        "stats": {
+          "health": 150,
+          "attack_speed_pct": 0.1,
+          "crit_chance": 0.2,
+          "damage_amp": 0.1
+        },
+        "rules": [
+          {
+            "kind": "event_stat_stack",
+            "event": "critical_packet",
+            "stats": {
+              "damage_amp": 0.05
+            },
+            "cap": 4,
+            "duration": 5
+          }
+        ]
+      },
+      "source_fields": [
+        "Base_CritChance",
+        "Base_AttackSpeed",
+        "Base_DamageAmp",
+        "BuffDuration",
+        "DABuff",
+        "MaxStacks",
+        "Base_Health"
+      ],
+      "uncertainty": [
+        "critical packet scope and independent expiry model not live verified; stochastic timeline unavailable"
+      ]
+    },
+    "DA_SunfireCape": {
+      "scope": "SOURCE_MISSING",
+      "blockers": [
+        "historical numeric record absent; obtain versioned source",
+        "max_health_multiplier",
+        "periodic_target_select",
+        "burn_wound"
+      ]
+    },
+    "DA_ThiefsGloves": {
+      "scope": "SOURCE_MISSING",
+      "blockers": [
+        "historical numeric record absent; obtain versioned source",
+        "random_item_grant",
+        "slot_reservation",
+        "critical_random"
+      ]
+    },
+    "DA_TitansResolve": {
+      "scope": "RULE_GAP",
+      "source_fields": [
+        "Base_AttackSpeed",
+        "MaxStacks",
+        "ADAPPerStack",
+        "DamageAmpFullStacks",
+        "Base_Armor",
+        "MaxHPFullStacks"
+      ],
+      "blockers": [
+        "midfight maxHP capstone",
+        "crowd-control immunity",
+        "incoming damage timeline"
+      ]
+    },
+    "DA_VoidStaff": {
+      "scope": "EXISTING_HISTORICAL_PARITY",
+      "catalog_key": "void"
+    },
+    "DA_WarmogsArmor": {
+      "scope": "SOURCE_MISSING",
+      "blockers": [
+        "historical numeric record absent; obtain versioned source",
+        "max_health_multiplier"
+      ]
+    }
+  }
+}

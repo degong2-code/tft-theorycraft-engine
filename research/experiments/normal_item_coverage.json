@@ -1,0 +1,723 @@
+{
+  "schema_version": 1,
+  "scope": "set19_2_public_catalog_candidate_not_live_verified",
+  "source_refs": {
+    "recipe": "https://metatft.cc/en/items",
+    "crosscheck": "https://tftflow.com/items/set19",
+    "effect_description": "https://www.littlebuddybot.com/en/set/",
+    "historical_build_blob": "013c3d134eb6b6c71a90958c893c56211c4ba634",
+    "upstream_set18_blob": "899c8fc39704826c7f43a671ded8d969cf147403"
+  },
+  "components": {
+    "A": "Chain Vest",
+    "B": "Giant's Belt",
+    "C": "Negatron Cloak",
+    "G": "Sparring Gloves",
+    "R": "Needlessly Large Rod",
+    "S": "B.F. Sword",
+    "T": "Tear Of The Goddess",
+    "W": "Recurve Bow"
+  },
+  "special_scope": {
+    "excluded_team_size_items": [
+      "DA_TacticiansCape",
+      "DA_TacticiansCrown",
+      "DA_TacticiansShield"
+    ],
+    "reason": "not ordinary eight-component recipe; separate team-size mode decision"
+  },
+  "items": {
+    "DA_AdaptiveHelm": {
+      "name": "Adaptive Helm",
+      "recipe": [
+        "C",
+        "T"
+      ],
+      "requirements": [
+        "static_stats",
+        "mana_gain_multiplier",
+        "role_conditional_stats"
+      ],
+      "historical_19_1c": "record_present",
+      "upstream_set18": {
+        "id": "DA_AdaptiveHelm",
+        "hook": "item_TFT_Item_AdaptiveHelm"
+      },
+      "runtime": "UNINTEGRATED",
+      "slot_cost": 1
+    },
+    "DA_ArchangelsStaff": {
+      "name": "Archangel's Staff",
+      "recipe": [
+        "R",
+        "T"
+      ],
+      "requirements": [
+        "static_stats",
+        "periodic_stat"
+      ],
+      "historical_19_1c": "record_present",
+      "upstream_set18": {
+        "id": "DA_ArchangelsStaff",
+        "hook": "item_TFT_Item_ArchangelsStaff"
+      },
+      "runtime": "HISTORICAL_PARITY",
+      "slot_cost": 1
+    },
+    "DA_Bloodthirster": {
+      "name": "Bloodthirster",
+      "recipe": [
+        "C",
+        "S"
+      ],
+      "requirements": [
+        "static_stats",
+        "hp_threshold",
+        "shield",
+        "omnivamp"
+      ],
+      "historical_19_1c": "record_present",
+      "upstream_set18": {
+        "id": "DA_Bloodthirster",
+        "hook": "item_TFT_Item_Bloodthirster"
+      },
+      "runtime": "UNINTEGRATED",
+      "slot_cost": 1
+    },
+    "DA_BlueBuff": {
+      "name": "Blue Buff",
+      "recipe": [
+        "T",
+        "T"
+      ],
+      "requirements": [
+        "static_stats",
+        "initial_mana"
+      ],
+      "historical_19_1c": "record_present",
+      "upstream_set18": {
+        "id": "DA_BlueBuff",
+        "hook": "item_TFT_Item_BlueBuff"
+      },
+      "runtime": "UNINTEGRATED",
+      "slot_cost": 1
+    },
+    "DA_BrambleVest": {
+      "name": "Bramble Vest",
+      "recipe": [
+        "A",
+        "A"
+      ],
+      "requirements": [
+        "static_stats",
+        "max_health_multiplier",
+        "incoming_damage_modifier",
+        "retaliate",
+        "cooldown",
+        "aoe_select"
+      ],
+      "historical_19_1c": "record_missing",
+      "upstream_set18": {
+        "id": "DA_BrambleVest",
+        "hook": "item_TFT_Item_BrambleVest"
+      },
+      "runtime": "UNINTEGRATED",
+      "slot_cost": 1
+    },
+    "DA_Crownguard": {
+      "name": "Crownguard",
+      "recipe": [
+        "A",
+        "R"
+      ],
+      "requirements": [
+        "static_stats",
+        "shield",
+        "healing_shield_multiplier"
+      ],
+      "historical_19_1c": "record_missing",
+      "upstream_set18": {
+        "id": "DA_Crownguard",
+        "hook": "item_TFT_Item_Crownguard"
+      },
+      "runtime": "UNINTEGRATED",
+      "slot_cost": 1
+    },
+    "DA_Deathblade": {
+      "name": "Deathblade",
+      "recipe": [
+        "S",
+        "S"
+      ],
+      "requirements": [
+        "static_stats",
+        "stat_multiplier"
+      ],
+      "historical_19_1c": "record_present",
+      "upstream_set18": {
+        "id": "DA_Deathblade",
+        "hook": "item_TFT_Item_Deathblade"
+      },
+      "runtime": "UNINTEGRATED",
+      "slot_cost": 1
+    },
+    "DA_DragonsClaw": {
+      "name": "Dragon's Claw",
+      "recipe": [
+        "C",
+        "C"
+      ],
+      "requirements": [
+        "static_stats",
+        "max_health_multiplier",
+        "periodic_heal"
+      ],
+      "historical_19_1c": "record_missing",
+      "upstream_set18": {
+        "id": "DA_DragonsClaw",
+        "hook": "item_TFT_Item_DragonsClaw"
+      },
+      "runtime": "UNINTEGRATED",
+      "slot_cost": 1
+    },
+    "DA_EdgeOfNight": {
+      "name": "Edge of Night",
+      "recipe": [
+        "A",
+        "S"
+      ],
+      "requirements": [
+        "static_stats",
+        "hp_threshold",
+        "untargetable",
+        "cleanse",
+        "heal"
+      ],
+      "historical_19_1c": "record_present",
+      "upstream_set18": {
+        "id": "DA_EdgeOfNight",
+        "hook": "item_TFT_Item_GuardianAngel"
+      },
+      "runtime": "UNINTEGRATED",
+      "slot_cost": 1
+    },
+    "DA_Evenshroud": {
+      "name": "Evenshroud",
+      "recipe": [
+        "B",
+        "C"
+      ],
+      "requirements": [
+        "static_stats",
+        "aura_resist_reduction",
+        "timed_stat"
+      ],
+      "historical_19_1c": "record_missing",
+      "upstream_set18": {
+        "id": "DA_Evenshroud",
+        "hook": "item_TFT_Item_SpectralGauntlet"
+      },
+      "runtime": "UNINTEGRATED",
+      "slot_cost": 1
+    },
+    "DA_GargoyleStoneplate": {
+      "name": "Gargoyle Stoneplate",
+      "recipe": [
+        "A",
+        "C"
+      ],
+      "requirements": [
+        "static_stats",
+        "target_count_stats"
+      ],
+      "historical_19_1c": "record_missing",
+      "upstream_set18": {
+        "id": "DA_GargoyleStoneplate",
+        "hook": "item_TFT_Item_GargoyleStoneplate"
+      },
+      "runtime": "UNINTEGRATED",
+      "slot_cost": 1
+    },
+    "DA_GiantSlayer": {
+      "name": "Giant Slayer",
+      "recipe": [
+        "S",
+        "W"
+      ],
+      "requirements": [
+        "static_stats",
+        "target_role_amp"
+      ],
+      "historical_19_1c": "record_present",
+      "upstream_set18": {
+        "id": "DA_GiantSlayer",
+        "hook": "item_TFT_Item_MadredsBloodrazor"
+      },
+      "runtime": "UNINTEGRATED",
+      "slot_cost": 1
+    },
+    "DA_GuinsoosRageblade": {
+      "name": "Guinsoo's Rageblade",
+      "recipe": [
+        "R",
+        "W"
+      ],
+      "requirements": [
+        "static_stats",
+        "periodic_stat"
+      ],
+      "historical_19_1c": "record_present",
+      "upstream_set18": {
+        "id": "DA_GuinsoosRageblade",
+        "hook": "guinsoos_stacking_attack_speed"
+      },
+      "runtime": "HISTORICAL_PARITY",
+      "slot_cost": 1
+    },
+    "DA_HandOfJustice": {
+      "name": "Hand Of Justice",
+      "recipe": [
+        "G",
+        "T"
+      ],
+      "requirements": [
+        "static_stats",
+        "hp_conditional_stats",
+        "omnivamp",
+        "critical_random"
+      ],
+      "historical_19_1c": "record_present",
+      "upstream_set18": {
+        "id": "DA_HandOfJustice",
+        "hook": "item_TFT_Item_UnstableConcoction"
+      },
+      "runtime": "UNINTEGRATED",
+      "slot_cost": 1
+    },
+    "DA_HextechGunblade": {
+      "name": "Hextech Gunblade",
+      "recipe": [
+        "R",
+        "S"
+      ],
+      "requirements": [
+        "static_stats",
+        "ally_heal_damage_fraction",
+        "ally_select",
+        "omnivamp"
+      ],
+      "historical_19_1c": "record_present",
+      "upstream_set18": {
+        "id": "DA_HextechGunblade",
+        "hook": "item_TFT_Item_HextechGunblade"
+      },
+      "runtime": "UNINTEGRATED",
+      "slot_cost": 1
+    },
+    "DA_InfinityEdge": {
+      "name": "Infinity Edge",
+      "recipe": [
+        "G",
+        "S"
+      ],
+      "requirements": [
+        "static_stats",
+        "precision",
+        "crit_damage",
+        "critical_random"
+      ],
+      "historical_19_1c": "record_present",
+      "upstream_set18": {
+        "id": "DA_InfinityEdge",
+        "hook": "item_TFT_Item_InfinityEdge"
+      },
+      "runtime": "UNINTEGRATED",
+      "slot_cost": 1
+    },
+    "DA_IonicSpark": {
+      "name": "Ionic Spark",
+      "recipe": [
+        "C",
+        "R"
+      ],
+      "requirements": [
+        "static_stats",
+        "aura_resist_reduction",
+        "enemy_cast_damage",
+        "aoe_select"
+      ],
+      "historical_19_1c": "record_missing",
+      "upstream_set18": {
+        "id": "DA_IonicSpark",
+        "hook": "item_TFT_Item_IonicSpark"
+      },
+      "runtime": "UNINTEGRATED",
+      "slot_cost": 1
+    },
+    "DA_JeweledGauntlet": {
+      "name": "Jeweled Gauntlet",
+      "recipe": [
+        "G",
+        "R"
+      ],
+      "requirements": [
+        "static_stats",
+        "precision",
+        "crit_damage",
+        "critical_random"
+      ],
+      "historical_19_1c": "record_present",
+      "upstream_set18": {
+        "id": "DA_JeweledGauntlet",
+        "hook": "item_TFT_Item_JeweledGauntlet"
+      },
+      "runtime": "UNINTEGRATED",
+      "slot_cost": 1
+    },
+    "DA_KrakensFury": {
+      "name": "Kraken's Fury",
+      "recipe": [
+        "C",
+        "W"
+      ],
+      "requirements": [
+        "static_stats",
+        "event_stat_stack",
+        "stack_capstone"
+      ],
+      "historical_19_1c": "record_present",
+      "upstream_set18": {
+        "id": "DA_KrakensFury",
+        "hook": "item_TFT_Item_RunaansHurricane"
+      },
+      "runtime": "UNINTEGRATED",
+      "slot_cost": 1
+    },
+    "DA_LastWhisper": {
+      "name": "Last Whisper",
+      "recipe": [
+        "G",
+        "W"
+      ],
+      "requirements": [
+        "static_stats",
+        "armor_shred",
+        "critical_random"
+      ],
+      "historical_19_1c": "record_present",
+      "upstream_set18": {
+        "id": "DA_LastWhisper",
+        "hook": "item_TFT_Item_LastWhisper"
+      },
+      "runtime": "UNINTEGRATED",
+      "slot_cost": 1
+    },
+    "DA_Morellonomicon": {
+      "name": "Morellonomicon",
+      "recipe": [
+        "B",
+        "R"
+      ],
+      "requirements": [
+        "static_stats",
+        "burn_wound"
+      ],
+      "historical_19_1c": "record_present",
+      "upstream_set18": {
+        "id": "DA_Morellonomicon",
+        "hook": "item_TFT_Item_Morellonomicon"
+      },
+      "runtime": "HISTORICAL_PARITY",
+      "slot_cost": 1
+    },
+    "DA_NashorsTooth": {
+      "name": "Nashor's Tooth",
+      "recipe": [
+        "B",
+        "W"
+      ],
+      "requirements": [
+        "static_stats",
+        "attack_mana",
+        "critical_random"
+      ],
+      "historical_19_1c": "record_present",
+      "upstream_set18": {
+        "id": "DA_NashorsTooth",
+        "hook": "item_TFT_Item_Leviathan"
+      },
+      "runtime": "UNINTEGRATED",
+      "slot_cost": 1
+    },
+    "DA_ProtectorsVow": {
+      "name": "Protector's Vow",
+      "recipe": [
+        "A",
+        "T"
+      ],
+      "requirements": [
+        "static_stats",
+        "initial_mana",
+        "hp_threshold",
+        "shield"
+      ],
+      "historical_19_1c": "record_missing",
+      "upstream_set18": {
+        "id": "DA_ProtectorsVow",
+        "hook": "item_TFT_Item_FrozenHeart"
+      },
+      "runtime": "UNINTEGRATED",
+      "slot_cost": 1
+    },
+    "DA_Quicksilver": {
+      "name": "Quicksilver",
+      "recipe": [
+        "C",
+        "G"
+      ],
+      "requirements": [
+        "static_stats",
+        "periodic_stat",
+        "timed_immunity",
+        "critical_random"
+      ],
+      "historical_19_1c": "record_present",
+      "upstream_set18": {
+        "id": "DA_Quicksilver",
+        "hook": "item_TFT_Item_Quicksilver"
+      },
+      "runtime": "UNINTEGRATED",
+      "slot_cost": 1
+    },
+    "DA_RabadonsDeathcap": {
+      "name": "Rabadon's Deathcap",
+      "recipe": [
+        "R",
+        "R"
+      ],
+      "requirements": [
+        "static_stats",
+        "start_ap_multiplier"
+      ],
+      "historical_19_1c": "record_present",
+      "upstream_set18": {
+        "id": "DA_RabadonsDeathcap",
+        "hook": "item_TFT_Item_RabadonsDeathcap"
+      },
+      "runtime": "HISTORICAL_PARITY",
+      "slot_cost": 1
+    },
+    "DA_RedBuff": {
+      "name": "Red Buff",
+      "recipe": [
+        "W",
+        "W"
+      ],
+      "requirements": [
+        "static_stats",
+        "burn_wound"
+      ],
+      "historical_19_1c": "record_present",
+      "upstream_set18": {
+        "id": "DA_RedBuff",
+        "hook": "item_TFT_Item_RapidFireCannon"
+      },
+      "runtime": "HISTORICAL_PARITY",
+      "slot_cost": 1
+    },
+    "DA_SpearOfShojin": {
+      "name": "Spear of Shojin",
+      "recipe": [
+        "S",
+        "T"
+      ],
+      "requirements": [
+        "static_stats",
+        "attack_mana"
+      ],
+      "historical_19_1c": "record_present",
+      "upstream_set18": {
+        "id": "DA_SpearOfShojin",
+        "hook": "spear_of_shojin_bonus_mana_on_attack"
+      },
+      "runtime": "HISTORICAL_PARITY",
+      "slot_cost": 1
+    },
+    "DA_SpiritVisage": {
+      "name": "Spirit Visage",
+      "recipe": [
+        "B",
+        "T"
+      ],
+      "requirements": [
+        "static_stats",
+        "periodic_heal",
+        "incoming_damage_modifier"
+      ],
+      "historical_19_1c": "record_missing",
+      "upstream_set18": {
+        "id": "DA_SpiritVisage",
+        "hook": "item_TFT_Item_Redemption"
+      },
+      "runtime": "UNINTEGRATED",
+      "slot_cost": 1
+    },
+    "DA_SteadfastHeart": {
+      "name": "Steadfast Heart",
+      "recipe": [
+        "A",
+        "G"
+      ],
+      "requirements": [
+        "static_stats",
+        "hp_conditional_stats",
+        "incoming_damage_modifier",
+        "critical_random"
+      ],
+      "historical_19_1c": "record_missing",
+      "upstream_set18": {
+        "id": "DA_SteadfastHeart",
+        "hook": "item_TFT_Item_NightHarvester"
+      },
+      "runtime": "UNINTEGRATED",
+      "slot_cost": 1
+    },
+    "DA_SteraksGage": {
+      "name": "Sterak's Gage",
+      "recipe": [
+        "B",
+        "S"
+      ],
+      "requirements": [
+        "static_stats",
+        "hp_threshold",
+        "shield",
+        "shield_decay"
+      ],
+      "historical_19_1c": "record_present",
+      "upstream_set18": {
+        "id": "DA_SteraksGage",
+        "hook": "item_TFT_Item_SteraksGage"
+      },
+      "runtime": "UNINTEGRATED",
+      "slot_cost": 1
+    },
+    "DA_StrikersFlail": {
+      "name": "Striker's Flail",
+      "recipe": [
+        "B",
+        "G"
+      ],
+      "requirements": [
+        "static_stats",
+        "critical_random",
+        "event_stat_stack",
+        "timed_stat"
+      ],
+      "historical_19_1c": "record_present",
+      "upstream_set18": {
+        "id": "DA_StrikersFlail",
+        "hook": "item_TFT_Item_PowerGauntlet"
+      },
+      "runtime": "UNINTEGRATED",
+      "slot_cost": 1
+    },
+    "DA_SunfireCape": {
+      "name": "Sunfire Cape",
+      "recipe": [
+        "A",
+        "B"
+      ],
+      "requirements": [
+        "static_stats",
+        "max_health_multiplier",
+        "periodic_target_select",
+        "burn_wound"
+      ],
+      "historical_19_1c": "record_missing",
+      "upstream_set18": {
+        "id": "DA_SunfireCape",
+        "hook": "item_TFT_Item_RedBuff"
+      },
+      "runtime": "UNINTEGRATED",
+      "slot_cost": 1
+    },
+    "DA_ThiefsGloves": {
+      "name": "Thief's Gloves",
+      "recipe": [
+        "G",
+        "G"
+      ],
+      "requirements": [
+        "static_stats",
+        "random_item_grant",
+        "slot_reservation",
+        "critical_random"
+      ],
+      "historical_19_1c": "record_missing",
+      "upstream_set18": {
+        "id": "DA_ThiefsGloves",
+        "hook": "item_TFT_Item_ThiefsGloves"
+      },
+      "runtime": "UNINTEGRATED",
+      "slot_cost": 3
+    },
+    "DA_TitansResolve": {
+      "name": "Titan's Resolve",
+      "recipe": [
+        "A",
+        "W"
+      ],
+      "requirements": [
+        "static_stats",
+        "event_stat_stack",
+        "stack_capstone",
+        "max_health_multiplier",
+        "timed_immunity"
+      ],
+      "historical_19_1c": "record_present",
+      "upstream_set18": {
+        "id": "DA_TitansResolve",
+        "hook": "item_TFT_Item_TitansResolve"
+      },
+      "runtime": "UNINTEGRATED",
+      "slot_cost": 1
+    },
+    "DA_VoidStaff": {
+      "name": "Void Staff",
+      "recipe": [
+        "T",
+        "W"
+      ],
+      "requirements": [
+        "static_stats",
+        "mr_shred"
+      ],
+      "historical_19_1c": "record_present",
+      "upstream_set18": {
+        "id": "DA_VoidStaff",
+        "hook": "item_TFT_Item_StatikkShiv"
+      },
+      "runtime": "HISTORICAL_PARITY",
+      "slot_cost": 1
+    },
+    "DA_WarmogsArmor": {
+      "name": "Warmogs Armor",
+      "recipe": [
+        "B",
+        "B"
+      ],
+      "requirements": [
+        "static_stats",
+        "max_health_multiplier"
+      ],
+      "historical_19_1c": "record_missing",
+      "upstream_set18": {
+        "id": "DA_WarmogsArmor",
+        "hook": "item_TFT_Item_WarmogsArmor"
+      },
+      "runtime": "UNINTEGRATED",
+      "slot_cost": 1
+    }
+  }
+}
