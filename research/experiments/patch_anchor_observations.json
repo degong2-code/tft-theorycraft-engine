@@ -1,0 +1,144 @@
+{
+  "scope": "historical_observations_not_live",
+  "set_number": 19,
+  "mode": "standard",
+  "mode_note": "Research assumption for anchor comparison, not independently verified live mode.",
+  "source_repository": "carsonhu/tftsimulator",
+  "source_commit": "f04d3276e695eebd4fe7f57f826f0dc1402fb978",
+  "patch_note": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+  "target_patch": "19.2 published notes",
+  "snapshots": [
+    {
+      "build": "rls-19.1.0.6064718.Set19.Shipping.live",
+      "source_path": "builds/rls-19.1.0.6064718.Set19.Shipping.live.json",
+      "source_blob": "f094e01471e45f1aad5dba546e7515cc14386aec",
+      "observations": {
+        "Ziggs.on_hit_magic": {
+          "unit": "damage_at_100_ap",
+          "values": [
+            37,
+            56,
+            84
+          ]
+        },
+        "Ashe.arrow_on_hit_effectiveness": {
+          "unit": "fraction",
+          "values": [
+            0.6
+          ]
+        },
+        "Graves.bullet_on_hit_effectiveness": {
+          "unit": "fraction",
+          "values": [
+            0.6
+          ]
+        },
+        "Aphelios.base_ad": {
+          "unit": "damage",
+          "values": [
+            60
+          ]
+        }
+      }
+    },
+    {
+      "build": "rls-19.1.0.6072346.Set19.Shipping.live",
+      "source_path": "builds/rls-19.1.0.6072346.Set19.Shipping.live.json",
+      "source_blob": "93e5b97ba2f5c4211b90eab4340c60d7a43c1558",
+      "observations": {
+        "Ziggs.on_hit_magic": {
+          "unit": "damage_at_100_ap",
+          "values": [
+            37,
+            56,
+            84
+          ]
+        },
+        "Ashe.arrow_on_hit_effectiveness": {
+          "unit": "fraction",
+          "values": [
+            0.6
+          ]
+        },
+        "Graves.bullet_on_hit_effectiveness": {
+          "unit": "fraction",
+          "values": [
+            0.6
+          ]
+        },
+        "Aphelios.base_ad": {
+          "unit": "damage",
+          "values": [
+            60
+          ]
+        }
+      }
+    },
+    {
+      "build": "rls-19.1.0.6086653.Set19.Shipping.live",
+      "source_path": "builds/rls-19.1.0.6086653.Set19.Shipping.live.json",
+      "source_blob": "d7c7ea2e95e6750c43c9f8ba4fb6a491700c6a80",
+      "observations": {
+        "Ziggs.on_hit_magic": {
+          "unit": "damage_at_100_ap",
+          "values": [
+            37,
+            56,
+            84
+          ]
+        },
+        "Ashe.arrow_on_hit_effectiveness": {
+          "unit": "fraction",
+          "values": [
+            0.6
+          ]
+        },
+        "Graves.bullet_on_hit_effectiveness": {
+          "unit": "fraction",
+          "values": [
+            0.6
+          ]
+        },
+        "Aphelios.base_ad": {
+          "unit": "damage",
+          "values": [
+            60
+          ]
+        }
+      }
+    },
+    {
+      "build": "rls-19.1.0.6110175.Set19.Shipping.live",
+      "source_path": "builds/rls-19.1.0.6110175.Set19.Shipping.live.json",
+      "source_blob": "013c3d134eb6b6c71a90958c893c56211c4ba634",
+      "observations": {
+        "Ziggs.on_hit_magic": {
+          "unit": "damage_at_100_ap",
+          "values": [
+            37,
+            56,
+            84
+          ]
+        },
+        "Ashe.arrow_on_hit_effectiveness": {
+          "unit": "fraction",
+          "values": [
+            0.6
+          ]
+        },
+        "Graves.bullet_on_hit_effectiveness": {
+          "unit": "fraction",
+          "values": [
+            0.6
+          ]
+        },
+        "Aphelios.base_ad": {
+          "unit": "damage",
+          "values": [
+            60
+          ]
+        }
+      }
+    }
+  ]
+}
