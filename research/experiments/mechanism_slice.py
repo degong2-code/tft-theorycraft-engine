@@ -33,6 +33,7 @@ RULE_FIELDS={
     "role_stats":{"kind","roles","matching","otherwise"},
     "target_role_amp":{"kind","roles","factor"},
     "event_stat_stack":{"kind","event","stats","cap","duration"},
+    "threshold_shield":{"kind","fraction","shield_fraction"},
     "precision":{"kind","extra_crit_damage"},
     "periodic_stat":{"kind","stat","amount","interval"},
     "attack_mana":{"kind","normal","critical"},
@@ -40,7 +41,8 @@ RULE_FIELDS={
     "burn_wound":{"kind","percent","duration","wound","label"}}
 STAT_FIELDS={"health","attack_damage_pct","ability_power","mana_regen","attack_speed_pct","damage_amp","crit_chance"}
 SUPPORTED_PERIODIC={"ability_power","attack_speed_pct"}
-CONDITIONAL_STATS={"attack_damage_pct","ability_power","armor","magic_resist"}
+CONDITIONAL_STATS={"attack_damage_pct","ability_power","armor","magic_resist","attack_speed_pct","damage_amp"}
+STACK_EVENTS={"attack_landed","damage_received","critical_packet"}
 ROLES={"Tank","Fighter","Marksman","Caster","Assassin","Specialist"}
 MULTIPLIER_ATTRIBUTES={"attack_damage":"AttackDamage","ability_power":"AbilityPower","max_health":"HealthMax"}
 
@@ -68,7 +70,7 @@ def compile_item(row):
         number(v,max_value=1 if k=="crit_chance" else None)
     rules=[]
     for r in row["rules"]:
-        if type(r) is not dict or r.get("kind") not in RULE_FIELDS or set(r)!=RULE_FIELDS[r["kind"]]:
+        if type(r) is not dict or r.get("kind") not in RULE_FIELDS or (set(r)!=RULE_FIELDS[r["kind"]] and not (r["kind"]=="event_stat_stack" and set(r)==RULE_FIELDS[r["kind"]]|{"capstone"})):
             raise ValueError("unknown/missing effect fields")
         kind=r["kind"]
         if kind=="periodic_stat":
@@ -93,8 +95,13 @@ def compile_item(row):
             if number(r["factor"],positive=True,max_value=4)<1:
                 raise ValueError("unsupported amp factor")
         elif kind=="event_stat_stack":
-            if r["event"]!="attack_landed":
+            events=r["event"] if type(r["event"]) is list else [r["event"]]
+            if not events or any(type(x) is not str or x not in STACK_EVENTS for x in events) or len(set(events))!=len(events):
                 raise ValueError("unsupported stack event")
+            if "capstone" in r:
+                check_stats(r["capstone"])
+                if r["duration"] is not None:
+                    raise ValueError("timed capstone lifecycle not supported")
             check_stats(r["stats"])
             if type(r["cap"]) is not int or not 1<=r["cap"]<=100:
                 raise ValueError("unsupported stack cap")
@@ -102,6 +109,9 @@ def compile_item(row):
                 number(r["duration"],positive=True)
                 if F(str(r["duration"]))<F(1,4):
                     raise ValueError("unsupported stack duration")
+        elif kind=="threshold_shield":
+            number(r["fraction"],positive=True,max_value=1)
+            number(r["shield_fraction"],positive=True,max_value=1)
         elif kind=="initial_mana":
             number(r["amount"],max_value=1000)
         elif kind=="precision":
@@ -169,8 +179,16 @@ def periodic_effects(ctx):
 def attack_effects(ctx):
     for _,r in selected(ctx,"attack_mana"):
         ctx.sim.grant_mana(ctx.source,r["critical"] if ctx.is_crit else r["normal"],reason="research_attack_mana")
+    grant_event_stacks(ctx,"attack_landed")
+
+def grant_event_stacks(ctx,event):
+    if not ctx.source.alive or ctx.source.current_hp<=0:
+        return
     clock=ctx.sim.research_clock
     for i,r in selected(ctx,"event_stat_stack"):
+        events=r["event"] if type(r["event"]) is list else [r["event"]]
+        if event not in events:
+            continue
         key=f"research_event_stack_{i}"
         held=sum(x.source==key and x.item_index==ctx.item_index for x in ctx.source.status_effects)
         if held>=r["cap"]:
@@ -181,6 +199,28 @@ def attack_effects(ctx):
         ctx.source.add_status(status)
         clock.owned.append((status,end))
         clock.schedule(end,"expire")
+        if held+1==r["cap"] and "capstone" in r and effects._item_once(ctx,f"{key}_capstone"):
+            reward=StatusEffect(key+"_capstone",item_index=ctx.item_index,
+                bonuses=StatBonuses(dict(r["capstone"])))
+            ctx.source.add_status(reward)
+            clock.owned.append((reward,clock.s.duration+1))
+
+@effects.register(EFFECT,effects.EffectTrigger.ON_DAMAGED)
+def damage_received(ctx):
+    if not ctx.source.alive or ctx.source.current_hp<=0 or ctx.amount<=0:
+        return
+    grant_event_stacks(ctx,"damage_received")
+    for i,r in selected(ctx,"threshold_shield"):
+        # Explicit synthetic policy: post-damage health <= threshold, once per
+        # physical copy; persistent shield, not a timed/decaying shield.
+        if ctx.source.health_fraction<=r["fraction"] and effects._item_once(ctx,f"research_threshold_{i}"):
+            ctx.sim.apply_shield(ctx.source,ctx.source.derived_stats().max_health*r["shield_fraction"],
+                source_label="research_threshold_shield")
+
+@effects.register(EFFECT,effects.EffectTrigger.ON_CRITICAL_HIT)
+def critical_packet(ctx):
+    if ctx.is_crit and ctx.amount>0:
+        grant_event_stacks(ctx,"critical_packet")
 
 @effects.register(EFFECT,effects.EffectTrigger.DAMAGE_MODIFIER)
 def conditional_amp(ctx):
@@ -215,12 +255,16 @@ def hit_effects(ctx):
 class DeclarativeClock(BurnClock):
     projectile_mode=True
     declarative_mode=True
+    event_probe_mode=False
     def __init__(self,data,s,ids,specs,healths,*,definitions,splash_at_100=F(105),actor_role=None,target_roles=None):
         if not self.stochastic_mode and any(definitions[i].stats.get("crit_chance",0) or any(r["kind"]=="precision" for r in definitions[i].params["rules"]) for i in ids):
             raise ValueError("stochastic effects require explicitly supported probability mode")
         self.flight_deadlines={}
         self.max_in_flight=0
         self.splash_at_100=splash_at_100
+        advanced=any(r["kind"]=="threshold_shield" or (r["kind"]=="event_stat_stack" and (r["event"]!="attack_landed" or "capstone" in r or set(r["stats"])&{"damage_amp","attack_speed_pct"})) for i in ids for r in definitions[i].params["rules"])
+        if advanced and not self.event_probe_mode:
+            raise ValueError("advanced event rules require explicit packet probe scope")
         self.conditional_mode=any(r["kind"] in ("role_stats","target_role_amp","event_stat_stack") for i in ids for r in definitions[i].params["rules"])
         self.amp_rules=any(r["kind"]=="target_role_amp" for i in ids for r in definitions[i].params["rules"])
         self.hit_rules=any(r["kind"] in ("mr_shred","burn_wound","target_role_amp") for i in ids for r in definitions[i].params["rules"])
