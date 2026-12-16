@@ -132,7 +132,7 @@ class Tests(unittest.TestCase):
     def test_delayed_effect_after_unlock(self):
         s=replace(historical(),cast_effect_delay=F(3))
         self.assertEqual(summary(s)["cast_hits"],1)
-        self.assertEqual(summary(replace(s,duration=9))["cast_hits"],0)
+        self.assertEqual(summary(replace(s,duration=F(9)))["cast_hits"],0)
 
     def test_overflow_and_lock(self):
         s=replace(historical(),starting_mana=48,mana_lock=F(3))
