@@ -57,7 +57,8 @@ def deathcap(ctx):
 
 @effects.register(STAFF,effects.EffectTrigger.PERIODIC)
 def archangel(ctx):
-    permanent(ctx,"AddBase",.2)
+    if ctx.sim.research_clock.now%5==0:
+        permanent(ctx,"AddBase",.2)
 
 @effects.register(SHOJIN,effects.EffectTrigger.ON_ATTACK)
 def shojin(ctx):
@@ -78,7 +79,10 @@ class HistoricalClock(Unified):
         assert len(self.actor.status_effects)==ids.count("deathcap")
         self.owned=[(status,s.duration+1) for status in self.actor.status_effects]
         self.schedule(F(0),"decide")
-        if ids.count("archangel"):
+        if ids.count("guinsoo"):
+            for t in range(1,int(s.duration)+1):
+                self.schedule(F(t),"pulse")
+        elif ids.count("archangel"):
             for t in range(5,int(s.duration)+1,5):
                 self.schedule(F(t),"pulse")
         if self.actor.derived_stats().mana_regen>0:

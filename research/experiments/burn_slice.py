@@ -68,8 +68,9 @@ class BurnSimulator(CombatSimulator):
                 clock.schedule(end,"expire")
 
 class BurnClock(SplashClock):
-    def __init__(self,data,s,ids,specs,healths,*,allow_boundary_death=False):
-        if healths is None or any(i not in POOL for i in ids):
+    def __init__(self,data,s,ids,specs,healths,*,allow_boundary_death=False,definitions=None):
+        definitions=POOL if definitions is None else definitions
+        if healths is None or any(i not in definitions for i in ids):
             raise ValueError("real max HP and supported loadout required")
         self.phase={}
         self.deadlines={}
@@ -77,7 +78,7 @@ class BurnClock(SplashClock):
         self.last=F(0)
         self.allow_boundary_death=allow_boundary_death
         self.ids=ids
-        super().__init__(data,s,ids,specs,"adjacent",definitions=POOL,
+        super().__init__(data,s,ids,specs,"adjacent",definitions=definitions,
             target_max_health=healths,simulator_cls=BurnSimulator)
         assert all(isclose(t.derived_stats().max_health,h) and isclose(t.current_hp,h)
             for t,h in zip(self.targets,healths))
@@ -109,10 +110,13 @@ class BurnClock(SplashClock):
         self.sim.t=float(t)
         self.expire()
 
-def reference(s,ids,specs,healths):
+def reference(s,ids,specs,healths,*,trace_model=None):
     n,v,r=(ids.count(i) for i in ("morello","void","red"))
-    trace,ap,mana=oracle(timing(s,ids),ids,
-        regen_rate=ids.count("shojin")+ids.count("archangel")+n+v,flat_ap=20*n+35*v)
+    if trace_model is None:
+        trace,ap,mana=oracle(timing(s,ids),ids,
+            regen_rate=ids.count("shojin")+ids.count("archangel")+n+v,flat_ap=20*n+35*v)
+    else:
+        trace,ap,mana=trace_model(s,ids)
     amp=1+F(3*r,100)
     direct=[]
     shred_end={}
@@ -164,9 +168,9 @@ def reference(s,ids,specs,healths):
         raise FiniteHealthBoundary("oracle predicts target death; no censored ranking")
     return rows,totals,ap,mana,wound_end,burn_end,shred_end
 
-def verify(data,s,ids,specs,healths):
-    want,expected,ap,mana,wound_end,burn_end,shred_end=reference(s,ids,specs,healths)
-    c=BurnClock(data,s,ids,specs,healths)
+def verify(data,s,ids,specs,healths,*,clock_cls=BurnClock,trace_model=None):
+    want,expected,ap,mana,wound_end,burn_end,shred_end=reference(s,ids,specs,healths,trace_model=trace_model)
+    c=clock_cls(data,s,ids,specs,healths)
     try:
         c.run()
         logs=[e for e in c.sim.log.events if e.kind==EventKind.DAMAGE and e.actor==c.actor.uid]
@@ -191,7 +195,11 @@ def verify(data,s,ids,specs,healths):
             "primary_dps":losses[0]/float(s.duration),"splash_dps":sum(losses[1:])/float(s.duration),
             "total_dps":sum(losses)/float(s.duration),"total_damage":sum(losses),
             "burn_by_source":{label:sum(e.detail["hp_lost"] for e in burn if e.detail["via"]==label) for label in BURN_LABELS.values()},
-            "burn_ticks":len(burn),"burn_damage":sum(e.detail["hp_lost"] for e in burn)}
+            "burn_ticks":len(burn),"burn_damage":sum(e.detail["hp_lost"] for e in burn),
+            "max_in_flight":getattr(c,"max_in_flight",0),
+            "end_as":c.actor.derived_stats().attack_speed,
+            "attacks":sum(e.detail["via"]=="auto" for e in logs),
+            "casts":sum(e.detail["via"]=="research_cast" for e in logs)}
     finally:
         c.sim._dispose_native_levels()
 

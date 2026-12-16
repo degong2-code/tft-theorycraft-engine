@@ -55,6 +55,7 @@ def items(unique=False):
                  category="advanced",effect_id=MANA)}
 
 class Unified:
+    projectile_mode=False  # opt-in research hypothesis; preserve legacy regression path
     def __init__(self,data,s,pulses=(),lifetime=F(1,2),ids=(),unique=False,seed=11):
         if lifetime<=0 or any(t<0 for t in pulses):
             raise ValueError("invalid pulse schedule")
@@ -74,7 +75,10 @@ class Unified:
 
     def schedule(self,t,kind,payload=None):
         assert t>=self.now
-        heappush(self.queue,(t,{"expire":0,"pulse":1,"regen":1}.get(kind,2),next(self.sequence),kind,payload))
+        priority={"expire":0,"pulse":1,"regen":1}.get(kind,2)
+        if self.projectile_mode and kind in ("ready","decide"):
+            priority=3
+        heappush(self.queue,(t,priority,next(self.sequence),kind,payload))
 
     def note(self,k,d=0,r=None):
         self.trace.append((self.now,k,q(d),r))
@@ -125,23 +129,63 @@ class Unified:
                     assert self.sim._try_cast(self.actor,self.target)
                 else:
                     speed=q(self.actor.derived_stats().attack_speed)
+                    if self.projectile_mode:
+                        # Explicit precision of this research stat domain.
+                        speed=F(str(round(float(speed),6)))
                     period=1/speed
                     windup=self.s.windup*period/self.s.period
-                    if windup+self.s.flight+self.s.recovery>period:
+                    if not self.projectile_mode and windup+self.s.flight+self.s.recovery>period:
                         raise ValueError("overlapping attack cycle outside scope")
                     self.note("attack_start")
                     self.note("speed",speed)
-                    self.schedule(self.now+windup,"launch",self.now+period)
+                    if self.projectile_mode:
+                        # Model actor recovery separately from projectile flight.
+                        # Base .60s = original .17 flight + .43 post-impact recovery.
+                        # Scale this actor phase with attack speed; not game verified.
+                        recovery=(self.s.flight+self.s.recovery)*period/self.s.period
+                        if windup+recovery>period:
+                            raise ValueError("actor phase exceeds cycle")
+                        self.schedule(self.now+windup,"launch",(self.now+period,recovery))
+                    else:
+                        self.schedule(self.now+windup,"launch",self.now+period)
             elif kind=="launch":
                 ad=self.actor.derived_stats().attack_damage
                 self.note("launch")
                 self.note("launch_ad",ad)
-                self.schedule(self.now+self.s.flight,"hit",(payload,ad))
+                if self.projectile_mode:
+                    next_start,recovery=payload
+                    count_before=len(self.sim.projectiles)
+                    # Native ranged launch produces the actual Projectile and snapshots AD.
+                    self.sim._auto_attack(self.actor,self.target)
+                    assert len(self.sim.projectiles)==count_before+1
+                    projectile=self.sim.projectiles[-1]
+                    assert not projectile.is_crit and isclose(projectile.raw_damage,ad)
+                    assert projectile.source_uid==self.actor.uid and projectile.target_uid==self.target.uid
+                    deadline=self.now+self.s.flight
+                    self.flight_deadlines[id(projectile)]=deadline
+                    projectile.remaining=float(self.s.flight)
+                    self.max_in_flight=max(self.max_in_flight,len(self.sim.projectiles))
+                    self.schedule(deadline,"hit",(projectile,ad))
+                    self.schedule(self.now+recovery,"ready",next_start)
+                else:
+                    self.schedule(self.now+self.s.flight,"hit",(payload,ad))
             elif kind=="hit":
                 next_start,ad=payload
                 before=self.target.current_hp
                 ap=self.actor.derived_stats().ability_power
-                self.sim._land_attack(self.actor,self.target,ad,DamageType.PHYSICAL,False)
+                if self.projectile_mode:
+                    projectile=next_start
+                    assert self.flight_deadlines.get(id(projectile))==self.now
+                    assert any(p is projectile for p in self.sim.projectiles)
+                    # Project the exact deadlines at the native ticker seam.
+                    for p in self.sim.projectiles:
+                        p.remaining=float(self.flight_deadlines[id(p)]-self.now)
+                    assert sum(p.remaining<=0 for p in self.sim.projectiles)==1
+                    self.sim._advance_projectiles(0)
+                    assert not any(p is projectile for p in self.sim.projectiles)
+                    del self.flight_deadlines[id(projectile)]
+                else:
+                    self.sim._land_attack(self.actor,self.target,ad,DamageType.PHYSICAL,False)
                 passive_damage=float(self.s.passive)*ap/100
                 expected_loss=(ad*self.sim.mitigation_multiplier(self.target,DamageType.PHYSICAL)
                     +passive_damage*self.sim.mitigation_multiplier(self.target,DamageType.MAGIC))
@@ -152,7 +196,8 @@ class Unified:
                 self.note("passive_hit",passive_damage)
                 self.note("mana_gain" if self.now>=self.locked_until else "mana_blocked",
                           r=q(self.actor.current_mana))
-                self.schedule(self.now+self.s.recovery,"ready",next_start)
+                if not self.projectile_mode:
+                    self.schedule(self.now+self.s.recovery,"ready",next_start)
             elif kind=="ready":
                 self.note("attack_ready")
                 self.schedule(self.now if self.ready() else payload,"decide")
