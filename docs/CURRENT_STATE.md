@@ -34,6 +34,9 @@
 - [core-engine-audit-06](../research/2026-12-16-core-engine-audit-06.md) (commit 511831acf4311cb6ea26692718dc4a84296129e7): 이전 미기록 effect_contracts/research_optimizer 및 [Research contracts #1](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49717209461) completed/success, 총 21 unit tests PASS(신규 11 + 기존 10). 자체 [native_vertical_slice.py](../research/experiments/native_vertical_slice.py)는 pinned MIT native_stats reducer와 전투 엔진 및 기존 research optimizer 실제 연결. [Research probes #7](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49717597311) completed/success 로그 확인: native arithmetic 10건, 가상 3종 10조합/선택 조합 22회, 9회 적중, 합성 225 vs 108 DPS, 117/52% 차이, 48% 효율. 불검증 빌드 엔진 호출 전 차단. 실제 아이템·직스·현행 게임 수치 아님. upstream 83 및 diagnostic 1750회 재통과. native reducer 재사용 seam 검증, 실제 dynamic AD/AP projection 미구현.
 - [직스 필드별 증거표](../research/2026-12-16-ziggs-evidence-matrix.md): 역사적 스탯/스킬/타이밍, 공개 19.2 변경 목표, UNKNOWN/CONFLICT 분리. 최신 원시 상세 데이터, 역할 마나·치명타·실제 타이밍·완전 카탈로그 검증 필요. 검색 색인만으로 최신 확정 금지.
 
+- [core-engine-audit-07](../research/2026-12-16-core-engine-audit-07.md) (commit aa62f3dfd8d468c1291f20506aea04d6c95eeff0): [dynamic_hook_slice.py](../research/experiments/dynamic_hook_slice.py), [Research probes #8](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49718355700) completed/success 및 job 로그 직접 확인. 실제 MIT ItemDef 장착, registry 다중 hook, StatusEffect.native_modifiers AD/AP 동적 투영, passive/active 피해, 마나 overflow 및 잠금 중 지급 거부 통합. synthetic 10초 전투 2회 PASS: 무장착 9적중/3시전/150 DPS, 가상 1장착 9적중/5시전/277.6 DPS; 매 피해 이벤트·마나 ledger·최종 스탯·HP 감소 독립 대조. 실제 직스나 실제 아이템 아님. legacy 시전 즉시 피해, 근접·무치명타·영구 중첩 제한. 기존 83 upstream 및 native slice 재통과.
+- 직스 evidence matrix 갱신 bd88a4419210cbdf155a428e2d5ddfe7c6fe5971: 19.1c Carson 실제 role JSON 및 Tactics.tools/TFTraits 검색 색인에서 공격당 마나 10 근거 확보. TFTraits 기존 모델 0.8s lock/0.57s hit delay/첫 시전 6.71s, TFT Flow 0.78s 및 공속 의존 설명과 검증 필요. 19.2 실제 build/상세 데이터 미확보. 이전 합성 mana_gain clamp를 실제 일반 마나 규칙으로 사용 금지(overflow 보존의 별도 검증 필요).
+
 ## 확정 및 후보
 
 - 사용자 결정: Public 저장소. SHA-1 설정 권장 안내, 저장소 해시 방식 자체는 별도 검증하지 않았다.
@@ -45,15 +48,15 @@
 
 - 공식 19.2 공개 확인. 한국 라이브 빌드/핫픽스/상세 전투 데이터 미확인. Data Dragon 공식 카탈로그 실제 확보·재현 성공이나 전투 수치/효과 원본 부족. 기존 CDragon 경로는 세트19 부재, LoLChess 자동 접근 실패. 새로운 허용 데이터 경로 필요.
 - 기존 Teamfight Simulator 조회 최신 커밋은 2024-03-16, README는 6.5 기준. package.json에 ISC 표기 있으나 LICENSE 및 LICENSE.md 미조회. 실제 코드/의존 권리/실행 감사 미완료. 직접 재사용 보류.
-- TFTraits 실제 기능·계산 방식 미검증. Fight Lab의 WASM/자료 라이선스 및 버전 미확인. tft_rl MIT의 동일 83개 전투 테스트 반복 통과 및 자체 1750회 diagnostic, native reducer와 synthetic combat 22회 통합 성공. Python headless adapter 및 native reducer 유력, 전체 엔진 채택/19 전환/브라우저 성능 미결정.
+- TFTraits 공개 모델의 타이밍 설명 및 일부 수치 확인, 실제 동일 조건 실행/게임 일치 미검증. Fight Lab WASM/자료 권리·버전 미확인. tft_rl MIT의 83개 전투 테스트 반복 통과, 자체 전수 탐색 및 native reducer/실제 dynamic item/ability hook 통합 실증. 전체 제품 엔진 채택/Set19 이전/브라우저 성능 미결정.
 - 전투 수식·타이밍·효과·상호작용 및 관측 미검증.
-- G0~G6 제품 전체 미통과. G0/G1 일부 공식 카탈로그 및 패치 감시 증거 확보. 실제 검증 내역은 audit 01~06 참조. 최근 자체 21 unit tests, native 산술 10건 및 통합 22회 PASS; historical fixture 1750회 diagnostic PASS(미등록 효과 포함, 출시 차단). 제품 엔진/실제 게임 일치 검증은 없음.
+- G0~G6 제품 전체 미통과. G0/G1 일부 공식 카탈로그·패치 감시·역할 마나 역사적 근거 확보. 실제 검증 내역 audit 01~07 참조. 자체 21 unit tests, native 10 산술+22 통합, dynamic 2 전투 PASS. 실제 게임 일치 및 전체 제품 검증 없음.
 
 ## 다음 작업
 
-1. #2 DATA-01/02: 직스 증거표의 UNKNOWN/CONFLICT 해소. 정상 브라우저 저장 또는 허용된 자료로 최신 빌드/스탯/타이밍/역할 마나/아이템 효과 및 권리 확인. 과거 스탯에 19.2 변경값을 덮어쓴 결과를 라이브 검증이라고 부르지 않음.
-2. #1 RES-01: 기존 native reducer 재사용 seam 검증을 실제 동적 stat projection/효과 등록, 공격·적중·마나·시전 이벤트의 synthetic integration으로 발전. 정적 AD 투영은 연구 전용. native channel 매핑 및 실제 아이템 효과는 근거 확보 후 구현.
-3. #3 RULE-01/02, RES-02: 독립 시간/피해 관측과 동일 빌드 외부 계산기 비교. 실제 provenance registry 및 범위 검증 API, 표본과 기대값 구분.
-4. ADR-01: 실증 근거로 대표 챔피언 제한 모델 및 스택 결정. 실제 현행 데이터가 부족한 경우 연구 모드로만 진행하고 확정 순위 차단.
+1. #1/#3: 대표 직스 historical 19.1c 연구 모델의 원거리 공격·적중/마나·시전 및 실제 효과 발생 시점 구현·독립 타임라인 비교. 19.2 공식 변경 적용은 별도 가설로 분리. legacy 즉시 시전/근접 synthetic 결과를 직스 타이밍으로 오인 금지.
+2. #2 DATA-01/02: 직스 evidence matrix의 최신 빌드/효과/타이밍/권리 확인. 동일 검색 색인 반복 대신 정상 브라우저 저장 또는 정식 제공 원천과 실제 게임 관측 확보. 전체 아이템 미검증 상태에서는 전역 최적 순위 차단.
+3. #3 RULE-01/02, RES-02: 외부 모델과 동일 거리/시간/성급/방어/치명타/효과 조건 비교, 최초 실제 피해 검증 및 provenance registry. 확률적 상태 전이·기간 만료·다중 대상은 필요한 범위부터 구현.
+4. ADR-01: 실증 근거로 대표 챔피언 제한 모델 및 스택 결정. 실제 현행 데이터 미확보 시 연구 모드만 허용.
 
 계획만 늘리지 않고 구체적 검증 증거/코드/테스트를 남긴다.
