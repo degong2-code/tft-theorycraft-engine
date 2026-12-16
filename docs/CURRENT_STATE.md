@@ -83,10 +83,12 @@
 
 - Audit 22: 메커니즘 우선 개발 전환(사용자 승인), [메커니즘 감사](../research/2026-12-16-mechanism-coverage-audit.md), 외부 실제 source/권리 검토 및 historical source 범위 91 item/88 champion 파악(완전 카탈로그 아님). 구현 402831b4acf1057e14b6ca340e46f51750d7e55d, [run #21](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49746005565) job 153245689620 completed/success, 원본 로그 253719자 확인. 신규 264 PASS: 7종 JSON rule migration 120 multiset+8 mixed burn 역순 ×10/30초=256 기존 독립 oracle/actual engine parity, 3 profile, 1 synthetic mixed item, 4 reject. 이전 8935 회귀 PASS, 합계9199 실행(중복 포함). 동일 기본 스탯/아이템에서 historical profile 전체 DPS131.221, slow cast 합성120.043, no splash 합성90.061; 주 피해 no splash 90.061 동일. 새 합성 item AP150 AS.91 결과. 공통 rule 5종, static stat 제한 및 확률 미검증; 전체 아이템/챔피언 지원 아님. 정본 v0.4. 전역 최적/출시 차단, PR#4 draft/main 미병합.
 
+- Audit23: [일반 완성 아이템 인벤토리/메커니즘 매핑](../research/2026-12-16-core-engine-audit-23.md), 19.2 공개 완료템 표와 19.1c 별도 조합표 교차 확인, 일반 8개 기본 재료 36쌍 후보. 기존 Carson historical blob에는 24종만 있고 방어형/도적의 장갑 등 12종 누락 확인. Set18 pinned MIT data에는 36 대응 ID/hook 선언 존재(현행 정확도 또는 실행 인증 아님). 42개 세부 requirement label, 7종 기존 historical parity, live verified0. `normal_item_coverage.json` 및 `mechanism_coverage.py` 전수 사전 점검, 기존 guard/optimizer 재사용. 공통 occupied slot cost 도입(도적의 장갑 3슬롯, 나머지 1슬롯 가정), EXACT 7771/AT_MOST8437 구조 후보 예상, 실제 합법성/롤 확률 미검증. 구현 f46fea5c35fcb5e650df7ffe8193be3986111265, slot-cost 보강 63d5610b75d6221a0548cb4df2cce1f1196711f2. [run #22](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49747232767), [run #23](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49747431798) 최종 검증 미확정. 신규 효과 구현 전 외부 탐색 유지. 출시/전역 최적 차단.
+
 ## 다음 작업
 
-1. 공통 규칙 계약 및 커버리지 감사 기준으로 개발. Audit22 proof는 통과하였으나 제한 스키마/실행 범위이므로 전체 엔진으로 확정하지 않는다. 신규 아이템별 코드 추가 금지; raw 역사적/현행 전체 일반 완성 아이템의 효과를 공통 rule로 매핑(카탈로그 누락/권리/버전 확인), 미구현 rule 우선순위. 기존 엔진 직접 지원 범위와 exact-clock 통합 상태 구분.
-2. 신규 공통 메커니즘: 치명타/Precision/조건부 마나·증폭과 확률적 기대값, stat 변환/상한 및 누적/기간 상태, 대상 조건, 생존/피격/처치. 각 기능 구현 전 폭넓은 외부 탐색 게이트 유지. 내셔 등은 대표 검증 데이터로 사용. 확률 모델과 event scope/중복 피해 차단 및 actual tests 우선.
-3. 챔피언 프로필 데이터 수집/정규화 및 유형별 대표 검증(평타/마나/연속타격/범위/고정공속/특수 자원). 기존 외부 Timing/ability/effect/공격 변형 자료 우선. generic으로 불가능한 예외만 제한 구현. 진행률·시전 취소·타겟 사망/전환·다중 burn source 실측 근거 및 모델 선택.
-4. 19.2 상세 데이터 확보·권리·한국 live/build/hotfix, 현행 카탈로그·필드 provenance, 실제 게임 관측 검증. 역사적 모델과 현행 데이터 혼용 금지. 연구 UI 및 성능 실증, 전역 최적·출시 차단 유지.
-5. PR #4 검토, 스택/권리 ADR, main과 작업 브랜치 구분.
+1. Audit23 CI #23 결과 확인 및 실패 원인 수정. 카탈로그 인벤토리는 공통 메커니즘 요구사항/자료 누락을 관리하는 정본 후보로 활용, live 숫자·효과 구현 승인으로 오인 금지. 데이터 스키마/ID/권리/모드/실제 legality 확인. 전략가 3종은 일반 8재료 범위에서 분리하되 전체 제품 범위 승인 시 사용자 결정 필요. 
+2. **공통 확률 메커니즘 P0**: native crit/Precision 및 ON_ATTACK/ON_CRITICAL_HIT 등 실제 hook 재사용. 고정 RNG 단위 증거, 치명타와 자원/시전의 연결, 작은 유한 상태 정확 기대값(독립 분기 oracle), 실제 엔진 seed/경로 대조 및 불확실한 순위 표시. 내셔·무한의 대검·보석 건틀릿·타격대의 철퇴는 대표 사례. 실제 각 챔피언의 기본 crit/스킬 적용/확률 상관 및 자원 timing 미확인. 외부 탐색 보고서 Audit23 참조, 구현 시 신규 공백에 맞게 탐색.
+3. 공통 stat modifier(AD/AP/HP/자원 배율), 조건부 스탯/피해, event stack/cap/expiry, 범위/대상 선택 및 생존/피격/처치. 기존 MIT generic/native hooks 직접 재사용 우선, 효과 규격으로 여러 아이템 일괄 매핑. 동일 룰의 수치/타이밍/버전 차이 검증, packet 피해 전 중복 차단. 
+4. 챔피언 프로필 데이터 수집 및 유형별 대표 검증(평타/마나/연속타격/범위/고정공속/특수 자원). generic으로 불가능한 예외만 제한 구현. 공격 진행률·시전 취소·타겟 전환·다중 burn source 실측 및 모델 선택.
+5. 19.2 상세 데이터 확보·권리·한국 live/build/hotfix, 현행 카탈로그·필드 provenance, 실제 게임 관측, 연구 UI 및 성능. historical/현행 혼용 금지. PR#4 검토, 스택/권리 ADR. 전역 최적/출시 차단, main 미병합.
