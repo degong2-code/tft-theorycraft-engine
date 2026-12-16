@@ -52,6 +52,8 @@
 
 - [core-engine-audit-14](../research/2026-12-16-core-engine-audit-14.md): Action/Packet/Rule owner identity 및 once-per-action/target/packet 연구 계약. 구현 fe830ea9761464820316e4c2bcc2a92a5542530a, owner binding 29cb03566dbf8bf5b78d35976aea52b6762cb87c. [run #11](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49728885698) job success/로그 확인: 신규 단위8 + 실제 MIT 합성 발동 통합9 PASS, 기존 7+8 unit 및 14+8+39+41+29 실행 회귀. 3명 적중에서 action +2 vs target/packet +6 mana, 독립 copy 2개 +4, 마나 잠금 +0. 같은 대상 복수 hit/추가 wave/동일 시각 다른 공격자/중복 packet/잘못된 scope 검증. 실제 아이템 효과로 승인 아님. 역사적 공허 지팡이/최후 속삭임/모렐로/붉은 버프/내셔/철퇴 원시 효과 재확인, 미구현. batch 이후 발동 및 피해 적용 전 중복 방지 미완. main 미병합.
 
+- [core-engine-audit-15](../research/2026-12-16-core-engine-audit-15.md): 역사적 공허의 지팡이 실제 ItemDef + pinned MIT void_staff ON_HIT hook 직접 재사용, 대상/copy별 정확한 expiry·refresh, 비중첩 MR 감소. 구현 8054813a7809400542421e60a8d0fa6cc5f75393, [run #12](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49729901725) job success/로그 확인: 신규 11회 PASS, 기존 23 unit tests 및 140 통합 실행 회귀(14+8+39+41+29+9). MR100→70, raw100 최초50/감소 후58.823529/만료50, 1~3 copy 동일 저항 효과. 30초 0/1/2/3 copy 전체 DPS 47.6667/86.7765/126.7917/177.7498, 동일 고정 배치/저항·가설. 동일 cast batch 재호출을 피해 이전 차단, HP/log/packet 불변. 다른 아이템 혼합 최적화 및 실제 19.2 검증 미완. main 미병합.
+
 ## 확정 및 후보
 
 - 사용자 결정: Public 저장소. SHA-1 설정 권장 안내, 저장소 해시 방식 자체는 별도 검증하지 않았다.
@@ -65,11 +67,11 @@
 - 기존 Teamfight Simulator 조회 최신 커밋은 2024-03-16, README는 6.5 기준. package.json에 ISC 표기 있으나 LICENSE 및 LICENSE.md 미조회. 실제 코드/의존 권리/실행 감사 미완료. 직접 재사용 보류.
 - TFTraits 공개 모델의 타이밍 설명 및 일부 수치 확인, 실제 동일 조건 실행/게임 일치 미검증. Fight Lab WASM/자료 권리·버전 미확인. tft_rl MIT의 83개 전투 테스트 반복 통과, 자체 전수 탐색 및 native reducer/실제 dynamic item/ability hook 통합 실증. 전체 제품 엔진 채택/Set19 이전/브라우저 성능 미결정.
 - 전투 수식·타이밍·효과·상호작용 및 관측 미검증.
-- G0~G6 제품 전체 미통과. audit 01~14 참조. 신규 발동 계약 8 unit tests 및 9 통합 실행 PASS, 기존 회귀 재통과. 실제 게임 정확도/현행 데이터/제품 미검증.
+- G0~G6 제품 전체 미통과. audit 01~15 참조. 실제 역사적 공허의 지팡이 11회 PASS 및 기존 회귀. 실제 게임 정확도/현행 데이터/제품 미검증.
 
 ## 다음 작업
 
-1. RULE-03: 실제 대상별 저항 감소(공허의 지팡이 등) 작은 연구 모델 연결. 적중 전후 적용/지속시간/갱신/중복/대상별 귀속 및 피해 전 ID 중복 차단 검증. burn은 대상 최대 HP 및 유한 HP/사망 모델을 먼저 명시. 실제 광역 proc 규칙을 합성 scope로 확정하지 않음.
-2. 구인수 높은 AS와 중첩 투사체, 내셔 치명타 연계 마나 검증. 실제 19.2 상세 자료/관측, 기존 3종 아이템 가정 민감도 검증.
-3. 제한 범위 계산 UI와 성능 실증(주 대상/추가/전체 DPS 및 총 피해, 명시 적중 조건/저항). 전역 최적/출시 차단 유지.
+1. 기존 3종+공허의 지팡이 혼합 조합 전수 탐색 및 가정 민감도 실증. MR 감소 적용 순서·passive eligibility·다른 공격자 효과/실제 게임 관측은 별도 검증. 새로운 효과를 기존 3종과 결합했을 때의 oracle/coverage 검증.
+2. RULE-03: 최대 체력 기반 지속 피해에서 실제 최대 HP와 평가용 HP의 분리/유한 HP/사망 계약 먼저 명시. burn tick/refresh/귀속/비중첩. 구인수 높은 AS와 중첩 투사체, 내셔 치명타 연계 마나. 일반 packet 피해 전 중복 차단 및 failure scope 확장.
+3. 실제 19.2 자료·관측 확보 및 기존 가정의 순위 민감도 확인. 제한 범위 UI/성능 실증(주 대상/추가/전체 DPS 및 총 피해). 전역 최적/출시 차단 유지.
 4. PR #4 검토, 스택/권리 ADR. main과 작업 브랜치 구분.
