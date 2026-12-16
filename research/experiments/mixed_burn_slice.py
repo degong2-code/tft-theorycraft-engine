@@ -33,9 +33,11 @@ def search(data,s,pool,legal):
     # Ordered dispatch can alter mixed burn duration and attribution.
     # Explore every unique ordering, even when damage turns out invariant.
     orders=tuple(order for ids in candidates for order in sorted(set(permutations(ids))))
+    exact={}
     for ids in orders:
         try:
-            reference(s,ids,SPECS,HP)
+            _,totals,*_=reference(s,ids,SPECS,HP)
+            exact[ids]={"primary_dps":totals[0]/s.duration,"total_dps":sum(totals)/s.duration}
         except FiniteHealthBoundary:
             return {"status":"BLOCKED_FINITE_HEALTH","candidates":len(candidates),
                 "first_unsupported":ids,"evaluated":0}
@@ -44,20 +46,20 @@ def search(data,s,pool,legal):
     for policy in ("EXACT","AT_MOST"):
         subset=[r for ids,r in rows.items() if policy=="AT_MOST" or len(ids)==3]
         for obj in ("primary_dps","total_dps"):
-            ordered=sorted(subset,key=lambda r:(-r[obj],r["ids"]))
+            ordered=sorted(subset,key=lambda r:(-exact[r["ids"]][obj],r["ids"]))
             best=ordered[0]
-            # Include all tied orderings within the existing numerical verification tolerance.
-            tied=[r["ids"] for r in ordered if isclose(r[obj],best[obj],rel_tol=0,abs_tol=.005/float(s.duration))]
-            selected=rows[("morello",)]
-            ranks[policy+":"+obj]={"leader":best["ids"],"dps":best[obj],
-                "equivalent_orders":tied,"selected_dps":selected[obj],
-                "comparison":compare(best[obj],selected[obj])}
+            value=exact[best["ids"]][obj]
+            tied=[r["ids"] for r in ordered if exact[r["ids"]][obj]==value]
+            selected=exact[("morello",)][obj]
+            ranks[policy+":"+obj]={"leader":best["ids"],"dps":float(value),
+                "engine_dps":best[obj],"equivalent_orders":tied,"selected_dps":float(selected),
+                "comparison":compare(float(value),float(selected))}
     order_sensitive=[]
     for ids in candidates:
-        rs=[rows[o] for o in set(permutations(ids))]
-        spread=max(r["total_dps"] for r in rs)-min(r["total_dps"] for r in rs)
-        if spread>.005/float(s.duration):
-            order_sensitive.append({"ids":ids,"total_dps_spread":spread})
+        rs=[exact[o]["total_dps"] for o in set(permutations(ids))]
+        spread=max(rs)-min(rs)
+        if spread>0:
+            order_sensitive.append({"ids":ids,"total_dps_spread":float(spread)})
     return {"status":"PASS","candidates":len(candidates),"evaluated":len(rows),
         "ranks":ranks,"order_sensitive":order_sensitive}
 
