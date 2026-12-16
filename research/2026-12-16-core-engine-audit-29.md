@@ -32,8 +32,12 @@ New normalized 10 rows:
 
 Commit e65e322fa4b7fa97e98a176dfbdf4ac8fad3f43a, historical_item_mapping.json and mapping_slice.py. Keep original normal_item_coverage inventory and mechanism_catalog 7 historical parity unchanged. Mapping validates ID coverage, known source/scope, and compiles all 10. Only three fixed-profile new items and two compatible existing records (Deathcap/Shojin) enter the separate evaluator. Existing stat_multiplier_slice.verify/independent oracle parameterized by records and role, compare AD/AP/armor/MR/HP/mana, damage, cast starts and actual per-target HP loss.
 - 3 items ordered 0..3 slots (40 cases) ×Tank/Marksman, plus 3 mixed legacy combos×2 =86 fixed cadence synthetic cases; 10 compile and 26 explicit blocked evaluations; total 122 registered. Fixture 3.6s, noncrit, mana cost23, two stationary zero-resistance living targets. Not actual champion or global optimizer; 35.5/15/other values should not be inferred from tooltip without version evidence. 
-- CI run29 https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49753166155, job153269315157, final result pending. Count new PASS only after actual output. No live status promotion.
+- CI run29 https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49753166155, job153269315157, job completed/success; raw log314206 chars. 122 new checks PASS, 10187 previous regression PASS, cumulative10309 repeated executions. No live status promotion.
 
 ## Next decision
 
 Prioritize the seven compiled records' common integration gaps rather than create seven per-item executors. Existing engine full timeline use, actual champ profiles, finite HP and packet admission, stochastic state aggregation/performance, source completeness and legal build/rights still unresolved. Full ordinary optimizer remains blocked, PR4 draft/main unmerged. This mapping is a research snapshot, not a second independent live catalogue or final DSL.
+
+## Confirmed results
+
+Fixed synthetic Tank/Marksman total DPS: base200/200, Adaptive Helm200/220, Blue Buff230/230, Deathblade270/270, all three329.027794/354.305572. 86 actual/native and independent comparisons, 10 compiled records, 26 blocked evaluations. Scope restricted as above; neither live verification nor admission to the original seven-item historical search pool is promoted.
