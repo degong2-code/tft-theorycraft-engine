@@ -22,6 +22,9 @@
 - [source_probe.py](../research/experiments/source_probe.py) 및 [research-probes.yml](../.github/workflows/research-probes.yml) 추가. 공식 Data Dragon 16.23.1/16.24.1 HTTP 200, 로스터 94/특성 50, 최신 아이템 카탈로그 170/증강 346, ko_KR 94; 원본 및 data-only 해시, 두 버전 diff 확보. 수치/로직 부족, CDN 버전과 TFT 라이브 빌드 구별.
 - CDragon 16.24 en_us JSON 전체 setData 35개 검사: 세트19 0개. 해당 경로 제외. LoLChess 지정 페이지 두 번 202/빈 응답. TFTKIT의 역사적 16.23.1 생성 결과 94/94 조인, 불일치 2건 확인. Fight Lab Rust 원본은 pinned tree에 없음; 공개 WASM/TS fallback 및 실제 schema 메타 patch=pbe, README 19.1c와 불일치. 상세는 감사 02.
 
+- [core-engine-audit-03](../research/2026-12-16-core-engine-audit-03.md) (커밋 ed8fa1b15a49b77cc2254bfc7592e6f5c678174b): 독립 [upstream_dps_harness.py](../research/experiments/upstream_dps_harness.py), [Actions #3](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49697726254) success/job 로그 확인. historical fixture 8종→120 후보→112 합법/8 제외, 2개 샘플·3 seed·10초 더미 실험, 총 890회 PASS. 비반올림 HP loss/로그/실제 HP 감소 대조, seed replay, 역순 210회 차이 없음(모든 순열 증명 아님). 중앙값 2.719ms, p95 5.937ms, 실행 시간 합 3.176초. 세트19 수치/게임 검증이나 실제 최적 순위가 아니다.
+- 추가 탐색: ThiTobal/tft-smeech-unlocker README에서 MetaTFT Set19 latest lookup 경로 및 DA_<Name>19 ID 형태 발견. 원본 접근/권리/19.2 최신성 미확정, 반복 요청 미도입. TFT Ninja/TFTSet 등 후보의 버전·출처 계보 불확실. 상세 데이터 확보가 최대 병목.
+
 ## 확정 및 후보
 
 - 사용자 결정: Public 저장소. SHA-1 설정 권장 안내, 저장소 해시 방식 자체는 별도 검증하지 않았다.
@@ -33,16 +36,15 @@
 
 - 공식 19.2 공개 확인. 한국 라이브 빌드/핫픽스/상세 전투 데이터 미확인. Data Dragon 공식 카탈로그 실제 확보·재현 성공이나 전투 수치/효과 원본 부족. 기존 CDragon 경로는 세트19 부재, LoLChess 자동 접근 실패. 새로운 허용 데이터 경로 필요.
 - 기존 Teamfight Simulator 조회 최신 커밋은 2024-03-16, README는 6.5 기준. package.json에 ISC 표기 있으나 LICENSE 및 LICENSE.md 미조회. 실제 코드/의존 권리/실행 감사 미완료. 직접 재사용 보류.
-- TFTraits 실제 기능·계산 방식 미검증. Fight Lab의 WASM/자료 라이선스 및 버전 미확인. tft_rl MIT의 일부 전투 테스트 실제 통과; 전체 엔진 성능/19 전환 및 재사용 경계 미결정.
+- TFTraits 실제 기능·계산 방식 미검증. Fight Lab의 WASM/자료 라이선스 및 버전 미확인. tft_rl MIT의 전투 테스트 83개 3회 통과 및 자체 890회 DPS/조합 실험 성공. Python headless adapter 유력, 전체 엔진 채택/19 전환/브라우저 성능 미결정.
 - 전투 수식·타이밍·효과·상호작용 및 관측 미검증.
-- G0~G6 제품 전체 미통과. G0/G1 일부 공식 카탈로그 접근 증거 확보. 합성 연구 반례 2건 PASS, tft_rl 83개 제한 테스트 2회 PASS; 우리 엔진 및 실제 게임 일치 테스트는 없음. 계산 정확도 주장 금지.
+- G0~G6 제품 전체 미통과. G0/G1 일부 공식 카탈로그 접근 증거 확보. 합성 연구 반례 2건 PASS, tft_rl 83개 제한 테스트 3회 PASS, historical fixture 독립 DPS adapter 890회 PASS; 실제 제품 엔진/게임 일치 테스트는 없음. 계산 정확도 주장 금지.
 
 ## 다음 작업
 
-1. #1 RES-01: tft_rl MIT 코어의 제한된 실행 검증 성공을 바탕으로 독립 headless harness(고정 전투 시간/피해 귀속/더미/3슬롯 후보 반복) 및 비용 측정. 135개 엔진 blob에서 Set18 결합부와 재사용 가능한 코어 식별. 외부 원본을 공개 저장소에 복사하지 않고 실행/근거부터 검증.
-2. #2 DATA-01/02 병행: 19.2 상세 스탯/스킬/아이템 효과를 얻는 정상적이고 권리 확인 가능한 원천 및 패치 변경 교차검증. 이미 성공한 Actions probe 재사용. CDragon 16.24 legacy 경로 및 PBE schema를 최신 데이터로 사용 금지.
-3. RES-02: TFTraits/Carson/TFTClimb/AlphaSim 등 동일 버전·조건 비교, 목표 함수/확률/타겟 차이 파악. 상호작용 및 권리 제한 기록.
-4. #3 RULE-01/02: 기존 구현을 검증 가설/독립 사례에 연결. 과거 세트 또는 외부 테스트 PASS를 실제 게임 정확도로 오인하지 않음.
-5. ADR-01: 충분한 근거 후 모듈별 재사용/독자 구현 및 스택 결정. 이후 대표 챔피언/최소 엔진. 외부 성과 최대 활용.
+1. #2 DATA-01/02: 세트19.2 상세 스탯/스킬/아이템 효과 원천, 권한, 실제 빌드와 변경값 대조 최우선. MetaTFT lookup/정상 제공 경로, 공식/공개 자료 교차 확인. 기존 CDragon 16.24 legacy 및 PBE schema를 최신 자료로 사용 금지.
+2. #1 RES-01: 검증된 tft_rl headless adapter 확장(1/2슬롯·고정 아이템·장착 순열·피해/보호막/소환물 귀속), generic vs set-specific 분리 비용·전수 탐색 성능 개선 실험. 3 seeds의 표본 순위를 기대 DPS 참값으로 표시 금지.
+3. RES-02/#3 RULE-01/02: 동일 빌드 조건의 외부 계산기 비교, 실제 타이밍/효과/상호작용 근거 및 독립 골든 검증.
+4. ADR-01: 데이터·규칙·재사용·정확도·성능의 근거 충족 후 제품 엔진 채택 및 대표 챔피언 구현. 외부 연구 성과 최대 활용.
 
 계획만 늘리지 않고 구체적 검증 증거/코드/테스트를 남긴다.
