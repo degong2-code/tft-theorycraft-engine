@@ -38,6 +38,7 @@ RULE_FIELDS={
     "periodic_stat":{"kind","stat","amount","interval"},
     "attack_mana":{"kind","normal","critical"},
     "mr_shred":{"kind","percent","duration"},
+    "armor_shred":{"kind","percent","duration"},
     "burn_wound":{"kind","percent","duration","wound","label"}}
 STAT_FIELDS={"health","attack_damage_pct","ability_power","mana_regen","attack_speed_pct","damage_amp","crit_chance"}
 SUPPORTED_PERIODIC={"ability_power","attack_speed_pct"}
@@ -118,7 +119,7 @@ def compile_item(row):
             number(r["extra_crit_damage"],max_value=1)
         elif kind=="attack_mana":
             number(r["normal"]);number(r["critical"])
-        elif kind=="mr_shred":
+        elif kind in ("mr_shred","armor_shred"):
             number(r["percent"],positive=True,max_value=100);number(r["duration"],positive=True)
         elif kind=="burn_wound":
             number(r["percent"],positive=True,max_value=100);number(r["wound"],max_value=100)
@@ -127,7 +128,7 @@ def compile_item(row):
                 raise ValueError("missing source label")
         rules.append(dict(r))
     # Single shared MR status per item index; reject ambiguous multi-writers.
-    if any(sum(r["kind"]==kind for r in rules)>1 for kind in ("mr_shred","precision")):
+    if any(sum(r["kind"]==kind for r in rules)>1 for kind in ("mr_shred","armor_shred","precision")):
         raise ValueError("multiple shred writers per item unsupported")
     return ItemDef(id=row["id"],display_name=row["name"],is_component=False,category="advanced",
         stats=dict(row["stats"]),params={"rules":tuple(rules),"NativeItemStats":{
@@ -241,15 +242,17 @@ def hit_effects(ctx):
             ctx.sim.apply_burn(ctx.source,target,r["percent"]/100,r["duration"],
                 ticks_per_second=1,source_label=r["label"])
             ctx.sim.apply_grievous_wounds(target,r["wound"]/100,r["duration"],source_label=r["label"]+"_wound")
-        elif r["kind"]=="mr_shred":
-            # Native void handler already owns projection, per-copy replace,
-            # and status identity. Supply its parameters via a context copy.
-            proxy=replace(ctx,params={**dict(ctx.params),"MRShred":r["percent"],"MRShredDuration":r["duration"]})
-            effects.void_staff(proxy)
+        elif r["kind"] in ("mr_shred","armor_shred"):
+            # Existing native resistance hooks own strongest-value projection
+            # and per-provider replacement. Preserve distinct resistance types.
+            armor=r["kind"]=="armor_shred"
+            name,duration=("ArmorReductionPercent","ArmorBreakDuration") if armor else ("MRShred","MRShredDuration")
+            handler=effects.last_whisper if armor else effects.void_staff
+            handler(replace(ctx,params={**dict(ctx.params),name:r["percent"],duration:r["duration"]}))
             for status in target.status_effects:
-                if status.source=="mr_shred" and status.provider_uid==ctx.source.uid and status.item_index==ctx.item_index:
+                if status.source==r["kind"] and status.provider_uid==ctx.source.uid and status.item_index==ctx.item_index:
                     end=clock.now+F(str(r["duration"]))
-                    clock.deadlines[(target.uid,status.item_index)]=(status,end)
+                    clock.deadlines[(target.uid,status.item_index,r["kind"])]=(status,end)
                     clock.schedule(end,"expire")
 
 class DeclarativeClock(BurnClock):
@@ -262,14 +265,14 @@ class DeclarativeClock(BurnClock):
         self.flight_deadlines={}
         self.max_in_flight=0
         self.splash_at_100=splash_at_100
-        advanced=any(r["kind"]=="threshold_shield" or (r["kind"]=="event_stat_stack" and (r["event"]!="attack_landed" or "capstone" in r or set(r["stats"])&{"damage_amp","attack_speed_pct"})) for i in ids for r in definitions[i].params["rules"])
+        advanced=any(r["kind"] in ("threshold_shield","armor_shred") or (r["kind"]=="event_stat_stack" and (r["event"]!="attack_landed" or "capstone" in r or set(r["stats"])&{"damage_amp","attack_speed_pct"})) for i in ids for r in definitions[i].params["rules"])
         if advanced and not self.event_probe_mode:
             raise ValueError("advanced event rules require explicit packet probe scope")
         self.conditional_mode=any(r["kind"] in ("role_stats","target_role_amp","event_stat_stack") for i in ids for r in definitions[i].params["rules"])
         self.amp_rules=any(r["kind"]=="target_role_amp" for i in ids for r in definitions[i].params["rules"])
-        self.hit_rules=any(r["kind"] in ("mr_shred","burn_wound","target_role_amp") for i in ids for r in definitions[i].params["rules"])
+        self.hit_rules=any(r["kind"] in ("mr_shred","armor_shred","burn_wound","target_role_amp") for i in ids for r in definitions[i].params["rules"])
         # This slice does not admit unknown simultaneous on-hit or stochastic ordering.
-        if self.conditional_mode and (self.stochastic_mode or any(r["kind"] in ("mr_shred","burn_wound") for i in ids for r in definitions[i].params["rules"])):
+        if self.conditional_mode and (self.stochastic_mode or any(r["kind"] in ("mr_shred","armor_shred","burn_wound") for i in ids for r in definitions[i].params["rules"])):
             raise ValueError("conditional rules with stochastic/shred/burn not yet verified")
         super().__init__(data,s,ids,specs,healths,definitions=definitions,actor_role=actor_role,target_roles=target_roles)
         # All item multipliers are installed before these t=0 resource grants.

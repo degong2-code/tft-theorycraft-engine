@@ -42,6 +42,45 @@ class Packet:
         return self.action,self.index
 
 @dataclass(frozen=True)
+class DamageIntent:
+    """Caller-owned identity before damage, not a native application ID."""
+    action:Action
+    index:int
+    target:int
+    time:Fraction
+    role:str
+    def __post_init__(self):
+        # Share the resolved packet's identity validation, without assuming loss.
+        Packet(self.action,self.index,self.target,self.time,self.role,0)
+    @property
+    def key(self):
+        return self.action,self.index
+
+class DamageAdmission:
+    """Reserve an entire ordered batch before ANY HP, RNG or proc mutation.
+
+    A failed validation never reserves a partial batch. Reservation is not a
+    rollback transaction: a later execution error invalidates the combat run.
+    Stable identities must originate at the action/packet producer.
+    """
+    def __init__(self):
+        self.received=set()
+        self.last_time=None
+    def reserve(self,intents):
+        intents=tuple(intents)
+        if not intents or any(type(x) is not DamageIntent for x in intents):
+            raise ValueError("nonempty typed intent batch required")
+        keys={x.key for x in intents}
+        if len(keys)!=len(intents) or keys & self.received:
+            raise ValueError("duplicate damage intent")
+        times=[x.time for x in intents]
+        if times!=sorted(times) or (self.last_time is not None and times[0]<self.last_time):
+            raise ValueError("out-of-order damage intent")
+        self.received.update(keys)
+        self.last_time=times[-1]
+        return intents
+
+@dataclass(frozen=True)
 class Rule:
     instance:str
     scope:str

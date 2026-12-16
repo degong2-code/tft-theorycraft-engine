@@ -18,7 +18,7 @@ from champion_timing_reference import historical
 from loadout_search import loadouts,compare
 from coverage_guard import Assessment
 from research_optimizer import research_search
-from proc_contract import Action, Packet, ProcLedger
+from proc_contract import Action, Packet, ProcLedger, DamageIntent, DamageAdmission
 
 # Historical 2-star coefficient: 105 magic damage at 100 AP.
 SPLASH_AT_100_AP=F(105)
@@ -53,6 +53,7 @@ class SplashClock(HistoricalClock):
             if (distance(u.position,self.target.position)==1 if selected is None else slot in selected))
         self.splash_events=[]
         self.proc_ledger=ProcLedger()
+        self.damage_admission=DamageAdmission()
         self.proc_rules=()
         self.damage_packets=[]
         self.committed_impacts=set()
@@ -61,6 +62,10 @@ class SplashClock(HistoricalClock):
         if action in self.committed_impacts:
             raise ValueError('duplicate cast impact before damage')
         assert all(t.alive for t in (self.target,*self.secondaries))
+        # All intended target packets are admitted before the first HP change.
+        # The resolved ProcLedger still independently checks actual HP-loss scope.
+        self.damage_admission.reserve(DamageIntent(action,i,t.uid,self.now,
+            "primary" if i==0 else "secondary") for i,t in enumerate((self.target,*self.secondaries)))
         self.committed_impacts.add(action)
         before=self.target.current_hp
         self.spell_packet(self.target,damage,'research_cast')
