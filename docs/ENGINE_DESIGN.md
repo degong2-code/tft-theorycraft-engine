@@ -74,3 +74,7 @@ TypeScript 순수 계산 모듈 + Vite/React + Vitest + 필요 시 Web Workers. 
 - research/: 실제 근거·실험·외부 감사
 
 초기는 단일 저장소·단순 모듈. 원시 대용량/권리 미확정 자산은 Git에 적재하지 않고 허용된 위치에 해시/획득법 기록. DB·마이크로서비스·AI 런타임은 필요 입증 전 미도입.
+
+### Audit32 timing integration decision
+
+See [Audit32](../research/2026-12-16-core-engine-audit-32.md). Native autonomous step and explicit attack/cast phase model demonstrably differ on the same synthetic input (up to +39.74% finest tested dynamic AS+cast relative to explicit); neither is validated live. Continue reuse of native combat primitives and native finite/reference behavior; do not adopt default native scheduling as exact champion timing or build another scheduler without actual source/measurement. Champion profile acquisition, identity joins and field-level provenance are prerequisites. No production timing decision until actual evidence.
