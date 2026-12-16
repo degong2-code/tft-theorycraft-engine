@@ -178,6 +178,8 @@ class Unified:
                 next_start,ad=payload
                 before=self.target.current_hp
                 ap=self.actor.derived_stats().ability_power
+                if getattr(self,"conditional_mode",False):
+                    attack_amp=(1+self.actor.derived_stats().damage_amp)*self.sim._damage_multiplier_from_items(self.actor,self.target)
                 if self.projectile_mode:
                     projectile=next_start
                     assert self.flight_deadlines.get(id(projectile))==self.now
@@ -191,11 +193,16 @@ class Unified:
                     del self.flight_deadlines[id(projectile)]
                 else:
                     self.sim._land_attack(self.actor,self.target,ad,DamageType.PHYSICAL,False)
+                if getattr(self,"conditional_mode",False):
+                    # Native ON_ATTACK item grants precede the ability rider.
+                    ap=self.actor.derived_stats().ability_power
                 passive_damage=float(self.s.passive)*ap/100
                 expected_loss=(ad*self.sim.mitigation_multiplier(self.target,DamageType.PHYSICAL)
                     +passive_damage*self.sim.mitigation_multiplier(self.target,DamageType.MAGIC))
                 # Static outgoing damage amplification is part of both packets.
                 expected_loss*=1+self.actor.derived_stats().damage_amp
+                if getattr(self,"conditional_mode",False):
+                    expected_loss=ad*self.sim.mitigation_multiplier(self.target,DamageType.PHYSICAL)*attack_amp + passive_damage*self.sim.mitigation_multiplier(self.target,DamageType.MAGIC)*(1+self.actor.derived_stats().damage_amp)
                 assert isclose(before-self.target.current_hp,expected_loss,abs_tol=1e-5)
                 self.note("attack_hit",ad)
                 self.note("passive_hit",passive_damage)

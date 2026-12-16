@@ -16,6 +16,7 @@ from engine.loader import load_all
 from engine.schema import ItemDef
 from engine.native_stats import NativeStatModifier
 from engine.unit import StatusEffect
+from engine.stats import StatBonuses
 from engine.items import ItemRegistry,ItemError
 from champion_timing_reference import Scenario
 from historical_item_slice import permanent
@@ -29,6 +30,9 @@ RULE_FIELDS={
     "start_stat_multiplier":{"kind","stat","factor","stacking"},
     "mana_gain_multiplier":{"kind","factor"},
     "initial_mana":{"kind","amount"},
+    "role_stats":{"kind","roles","matching","otherwise"},
+    "target_role_amp":{"kind","roles","factor"},
+    "event_stat_stack":{"kind","event","stats","cap","duration"},
     "precision":{"kind","extra_crit_damage"},
     "periodic_stat":{"kind","stat","amount","interval"},
     "attack_mana":{"kind","normal","critical"},
@@ -36,12 +40,24 @@ RULE_FIELDS={
     "burn_wound":{"kind","percent","duration","wound","label"}}
 STAT_FIELDS={"health","attack_damage_pct","ability_power","mana_regen","attack_speed_pct","damage_amp","crit_chance"}
 SUPPORTED_PERIODIC={"ability_power","attack_speed_pct"}
+CONDITIONAL_STATS={"attack_damage_pct","ability_power","armor","magic_resist"}
+ROLES={"Tank","Fighter","Marksman","Caster","Assassin","Specialist"}
 MULTIPLIER_ATTRIBUTES={"attack_damage":"AttackDamage","ability_power":"AbilityPower","max_health":"HealthMax"}
 
 def number(value,*,positive=False,max_value=None):
     if type(value) not in (float,int) or not isfinite(value) or value<0 or (positive and value==0) or (max_value is not None and value>max_value):
         raise ValueError("unsupported magnitude")
     return value
+
+def check_stats(stats):
+    if type(stats) is not dict or not stats or set(stats)-CONDITIONAL_STATS:
+        raise ValueError("unsupported conditional stats")
+    for v in stats.values():
+        number(v)
+
+def check_roles(roles):
+    if type(roles) is not list or not roles or any(type(x) is not str or x not in ROLES for x in roles) or len(set(roles))!=len(roles):
+        raise ValueError("unsupported role selector")
 
 def compile_item(row):
     if set(row)!={"id","name","stats","rules"} or any(type(row[x]) is not str or not row[x] for x in ("id","name")):
@@ -69,6 +85,23 @@ def compile_item(row):
                 raise ValueError("unsupported multiplier")
             if kind=="start_stat_multiplier" and (r["stat"] not in MULTIPLIER_ATTRIBUTES or r["stacking"] not in ("additive","compound")):
                 raise ValueError("unsupported stat multiplier contract")
+        elif kind=="role_stats":
+            check_roles(r["roles"])
+            check_stats(r["matching"]);check_stats(r["otherwise"])
+        elif kind=="target_role_amp":
+            check_roles(r["roles"])
+            if number(r["factor"],positive=True,max_value=4)<1:
+                raise ValueError("unsupported amp factor")
+        elif kind=="event_stat_stack":
+            if r["event"]!="attack_landed":
+                raise ValueError("unsupported stack event")
+            check_stats(r["stats"])
+            if type(r["cap"]) is not int or not 1<=r["cap"]<=100:
+                raise ValueError("unsupported stack cap")
+            if r["duration"] is not None:
+                number(r["duration"],positive=True)
+                if F(str(r["duration"]))<F(1,4):
+                    raise ValueError("unsupported stack duration")
         elif kind=="initial_mana":
             number(r["amount"],max_value=1000)
         elif kind=="precision":
@@ -95,6 +128,9 @@ def selected(ctx,kind):
 
 @effects.register(EFFECT,effects.EffectTrigger.ON_COMBAT_START)
 def start_effects(ctx):
+    for _,r in selected(ctx,"role_stats"):
+        bonuses=r["matching"] if ctx.source.champion.role in r["roles"] else r["otherwise"]
+        ctx.source.add_status(StatusEffect("research_role_stats",bonuses=StatBonuses(dict(bonuses))))
     for _,r in selected(ctx,"precision"):
         effects._grant_precision(replace(ctx,params={**dict(ctx.params),"ExtraPrecisionCritDamage":r["extra_crit_damage"]}))
     for r in ctx.params["rules"]:
@@ -133,6 +169,26 @@ def periodic_effects(ctx):
 def attack_effects(ctx):
     for _,r in selected(ctx,"attack_mana"):
         ctx.sim.grant_mana(ctx.source,r["critical"] if ctx.is_crit else r["normal"],reason="research_attack_mana")
+    clock=ctx.sim.research_clock
+    for i,r in selected(ctx,"event_stat_stack"):
+        key=f"research_event_stack_{i}"
+        held=sum(x.source==key and x.item_index==ctx.item_index for x in ctx.source.status_effects)
+        if held>=r["cap"]:
+            continue
+        end=clock.s.duration+1 if r["duration"] is None else clock.now+F(str(r["duration"]))
+        status=StatusEffect(key,item_index=ctx.item_index,remaining=float(end-clock.now),
+            bonuses=StatBonuses(dict(r["stats"])))
+        ctx.source.add_status(status)
+        clock.owned.append((status,end))
+        clock.schedule(end,"expire")
+
+@effects.register(EFFECT,effects.EffectTrigger.DAMAGE_MODIFIER)
+def conditional_amp(ctx):
+    # Pure read-only hook. Legacy engine multiplies each returned factor.
+    if ctx.target is None:
+        return None
+    return prod(r["factor"] for _,r in selected(ctx,"target_role_amp")
+                if ctx.target.champion.role in r["roles"])
 
 @effects.register(EFFECT,effects.EffectTrigger.ON_HIT)
 def hit_effects(ctx):
@@ -159,14 +215,19 @@ def hit_effects(ctx):
 class DeclarativeClock(BurnClock):
     projectile_mode=True
     declarative_mode=True
-    def __init__(self,data,s,ids,specs,healths,*,definitions,splash_at_100=F(105)):
+    def __init__(self,data,s,ids,specs,healths,*,definitions,splash_at_100=F(105),actor_role=None,target_roles=None):
         if not self.stochastic_mode and any(definitions[i].stats.get("crit_chance",0) or any(r["kind"]=="precision" for r in definitions[i].params["rules"]) for i in ids):
             raise ValueError("stochastic effects require explicitly supported probability mode")
         self.flight_deadlines={}
         self.max_in_flight=0
         self.splash_at_100=splash_at_100
-        self.hit_rules=any(r["kind"] in ("mr_shred","burn_wound") for i in ids for r in definitions[i].params["rules"])
-        super().__init__(data,s,ids,specs,healths,definitions=definitions)
+        self.conditional_mode=any(r["kind"] in ("role_stats","target_role_amp","event_stat_stack") for i in ids for r in definitions[i].params["rules"])
+        self.amp_rules=any(r["kind"]=="target_role_amp" for i in ids for r in definitions[i].params["rules"])
+        self.hit_rules=any(r["kind"] in ("mr_shred","burn_wound","target_role_amp") for i in ids for r in definitions[i].params["rules"])
+        # This slice does not admit unknown simultaneous on-hit or stochastic ordering.
+        if self.conditional_mode and (self.stochastic_mode or any(r["kind"] in ("mr_shred","burn_wound") for i in ids for r in definitions[i].params["rules"])):
+            raise ValueError("conditional rules with stochastic/shred/burn not yet verified")
+        super().__init__(data,s,ids,specs,healths,definitions=definitions,actor_role=actor_role,target_roles=target_roles)
         # All item multipliers are installed before these t=0 resource grants.
         # Explicit model choice: starting resource is not a grant, these are.
         for i in ids:

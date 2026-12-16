@@ -118,11 +118,11 @@ class Clock:
         return self.trace
 
 
-def build(data, scenario, spawn, *, equipped=(), ability_id=ID, seed=11, target_specs=(((0,3),0.,0.),), target_max_health=None, simulator_cls=CombatSimulator):
+def build(data, scenario, spawn, *, equipped=(), ability_id=ID, seed=11, target_specs=(((0,3),0.,0.),), target_max_health=None, simulator_cls=CombatSimulator, actor_role=None, target_roles=None):
     registry = ItemRegistry({**data.items, **{item.id:item for item in equipped}},data.config.max_items_per_unit)
     base = data.champions["TFT17_Kindred"]
     target_base = data.champions["TFT17_Poppy"]
-    champ = replace(base,traits=(),ability=AbilityDef("Research spell","mana",ability_id,
+    champ = replace(base,role=base.role if actor_role is None else actor_role,traits=(),ability=AbilityDef("Research spell","mana",ability_id,
         params={"passive":float(scenario.passive)}),
         stats=replace(base.stats,health=(900.,)*3,attack_damage=(float(scenario.ad),)*3,
             attack_speed=float(1/scenario.period),attack_range=4,crit_chance=0.,
@@ -141,8 +141,11 @@ def build(data, scenario, spawn, *, equipped=(), ability_id=ID, seed=11, target_
     from math import isfinite
     if len(healths)!=len(target_specs) or any(type(h) not in (int,float) or not isfinite(h) or h<=0 for h in healths):
         raise ValueError('positive finite max HP for every target required')
-    targets=[UnitInstance(replace(dummy,stats=replace(dummy.stats,health=(float(h),)*3,armor=armor,magic_resist=mr)),1,registry=registry)
-             for (_,armor,mr),h in zip(target_specs,healths)]
+    roles=(dummy.role,)*len(target_specs) if target_roles is None else tuple(target_roles)
+    if len(roles)!=len(target_specs):
+        raise ValueError("target role length mismatch")
+    targets=[UnitInstance(replace(dummy,role=role,stats=replace(dummy.stats,health=(float(h),)*3,armor=armor,magic_resist=mr)),1,registry=registry)
+             for (_,armor,mr),h,role in zip(target_specs,healths,roles)]
     target=targets[0]
     board = Board()
     place_team([actor],[(0,3)],team=0,board=board)

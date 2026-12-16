@@ -68,7 +68,7 @@ class BurnSimulator(CombatSimulator):
                 clock.schedule(end,"expire")
 
 class BurnClock(SplashClock):
-    def __init__(self,data,s,ids,specs,healths,*,allow_boundary_death=False,definitions=None):
+    def __init__(self,data,s,ids,specs,healths,*,allow_boundary_death=False,definitions=None,**build_options):
         definitions=POOL if definitions is None else definitions
         if healths is None or any(i not in definitions for i in ids):
             raise ValueError("real max HP and supported loadout required")
@@ -79,7 +79,7 @@ class BurnClock(SplashClock):
         self.allow_boundary_death=allow_boundary_death
         self.ids=ids
         super().__init__(data,s,ids,specs,"adjacent",definitions=definitions,
-            target_max_health=healths,simulator_cls=BurnSimulator)
+            target_max_health=healths,simulator_cls=BurnSimulator,**build_options)
         assert all(isclose(t.derived_stats().max_health,h) and isclose(t.current_hp,h)
             for t,h in zip(self.targets,healths))
     def expire(self):
