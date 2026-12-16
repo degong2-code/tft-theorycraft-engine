@@ -37,6 +37,9 @@
 - [core-engine-audit-07](../research/2026-12-16-core-engine-audit-07.md) (commit aa62f3dfd8d468c1291f20506aea04d6c95eeff0): [dynamic_hook_slice.py](../research/experiments/dynamic_hook_slice.py), [Research probes #8](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49718355700) completed/success 및 job 로그 직접 확인. 실제 MIT ItemDef 장착, registry 다중 hook, StatusEffect.native_modifiers AD/AP 동적 투영, passive/active 피해, 마나 overflow 및 잠금 중 지급 거부 통합. synthetic 10초 전투 2회 PASS: 무장착 9적중/3시전/150 DPS, 가상 1장착 9적중/5시전/277.6 DPS; 매 피해 이벤트·마나 ledger·최종 스탯·HP 감소 독립 대조. 실제 직스나 실제 아이템 아님. legacy 시전 즉시 피해, 근접·무치명타·영구 중첩 제한. 기존 83 upstream 및 native slice 재통과.
 - 직스 evidence matrix 갱신 bd88a4419210cbdf155a428e2d5ddfe7c6fe5971: 19.1c Carson 실제 role JSON 및 Tactics.tools/TFTraits 검색 색인에서 공격당 마나 10 근거 확보. TFTraits 기존 모델 0.8s lock/0.57s hit delay/첫 시전 6.71s, TFT Flow 0.78s 및 공속 의존 설명과 검증 필요. 19.2 실제 build/상세 데이터 미확보. 이전 합성 mana_gain clamp를 실제 일반 마나 규칙으로 사용 금지(overflow 보존의 별도 검증 필요).
 
+- [core-engine-audit-08](../research/2026-12-16-core-engine-audit-08.md) (commit a1d32b249f124f151583ecae07b95672bedf3719): [champion_timing_reference.py](../research/experiments/champion_timing_reference.py)와 [upstream_timing_audit.py](../research/experiments/upstream_timing_audit.py). [Research probes #10](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49719079345) completed/success 및 실제 두 job 로그 확인. 독립 rational timing 7 tests PASS(초기 #9 fixture 타입 오류 수정), pinned MIT engine 실제 타이밍 비교 8회 PASS. 역사적 2성 직스 무장착/무치명타/방어0 가정에서 first cast 6.714s, 30s 20타/4시전/3착탄 70.833 DPS; 공개 passive 변경만 반영 66.833 DPS, recovery 제거 가설 81.033 DPS. 기존 엔진 first cast 7.45(.05 tick)/7.32(.01 tick), 30초 즉시 cast 78.667 DPS, delayed/disarm 66.1/68.467 DPS. 모델 차이 확인, 실제 게임 정답 아님. 단순 tick 변경 또는 delayed callback만으로 일치 불가. 기존 계산/효과 재사용 유지, 시간 adapter 검증 필요.
+- 직스 evidence matrix commit 2b6d1a63d968331b2de7cb003e892e83ee8f7e8c: Carson 19.1c 원시 chrono attack launch .4/unlock .7, cast unlock .779, bomb spawn .3183 및 speed 1900(source units), timing 집계 .8/.8333 확인. TFTraits 시작→적중 .57/후딜 .43/first cast 6.71은 외부 모델 설명. .57을 비행시간으로 오인 금지. 현행 실제 거리/공속/착탄/타이밍 검증 미완.
+
 ## 확정 및 후보
 
 - 사용자 결정: Public 저장소. SHA-1 설정 권장 안내, 저장소 해시 방식 자체는 별도 검증하지 않았다.
@@ -50,13 +53,13 @@
 - 기존 Teamfight Simulator 조회 최신 커밋은 2024-03-16, README는 6.5 기준. package.json에 ISC 표기 있으나 LICENSE 및 LICENSE.md 미조회. 실제 코드/의존 권리/실행 감사 미완료. 직접 재사용 보류.
 - TFTraits 공개 모델의 타이밍 설명 및 일부 수치 확인, 실제 동일 조건 실행/게임 일치 미검증. Fight Lab WASM/자료 권리·버전 미확인. tft_rl MIT의 83개 전투 테스트 반복 통과, 자체 전수 탐색 및 native reducer/실제 dynamic item/ability hook 통합 실증. 전체 제품 엔진 채택/Set19 이전/브라우저 성능 미결정.
 - 전투 수식·타이밍·효과·상호작용 및 관측 미검증.
-- G0~G6 제품 전체 미통과. G0/G1 일부 공식 카탈로그·패치 감시·역할 마나 역사적 근거 확보. 실제 검증 내역 audit 01~07 참조. 자체 21 unit tests, native 10 산술+22 통합, dynamic 2 전투 PASS. 실제 게임 일치 및 전체 제품 검증 없음.
+- G0~G6 제품 전체 미통과. G0/G1 일부 카탈로그·패치 감시·역사적 메커니즘 근거. audit 01~08 참조. 신규 독립 timing 7 unit tests 및 upstream 8회 비교 실행 PASS; 실제 타이밍 일치는 오히려 미해결로 확인. 실제 게임 정확도 및 제품 검증 없음.
 
 ## 다음 작업
 
-1. #1/#3: 대표 직스 historical 19.1c 연구 모델의 원거리 공격·적중/마나·시전 및 실제 효과 발생 시점 구현·독립 타임라인 비교. 19.2 공식 변경 적용은 별도 가설로 분리. legacy 즉시 시전/근접 synthetic 결과를 직스 타이밍으로 오인 금지.
-2. #2 DATA-01/02: 직스 evidence matrix의 최신 빌드/효과/타이밍/권리 확인. 동일 검색 색인 반복 대신 정상 브라우저 저장 또는 정식 제공 원천과 실제 게임 관측 확보. 전체 아이템 미검증 상태에서는 전역 최적 순위 차단.
-3. #3 RULE-01/02, RES-02: 외부 모델과 동일 거리/시간/성급/방어/치명타/효과 조건 비교, 최초 실제 피해 검증 및 provenance registry. 확률적 상태 전이·기간 만료·다중 대상은 필요한 범위부터 구현.
-4. ADR-01: 실증 근거로 대표 챔피언 제한 모델 및 스택 결정. 실제 현행 데이터 미확보 시 연구 모드만 허용.
+1. #1/#3: 독립 기준과 legacy timing의 차이를 좁히는 작은 adapter 실험. 기존 MIT stat/damage/registry/effect 재사용 유지, attack start/launch/hit/recovery 및 cast start/spawn/impact/action lock/mana lock을 분리한 시간 계약을 실제 엔진과 연결. 먼저 가설 기준 타임라인과 개별 이벤트 동등성 검증, 이후 실제 게임 근거로 교정. 전체 신규 엔진 개발이나 legacy 무조건 채택 금지.
+2. #2 DATA-01/02: 직스 최신 build/공격 및 스킬 비행/공속별 타이밍/실제 아이템 효과 근거 확보. 정상 브라우저 저장 또는 정식 제공 원천, 실제 게임 관측. 19.2 공개 delta only는 연구 가설로 유지. 동일 검색 색인 반복으로 최신/정확 검증 주장 금지.
+3. #3 RULE-01/02, RES-02: 실제 동일 조건 타임라인·피해 비교, provenance registry. 무장착 및 소수 검증 아이템부터 수직 슬라이스 진행; 모든 아이템 미검증 상태에서는 전역 최적 표시 차단.
+4. ADR-01: 실제 timing adapter/데이터/정확도/성능 실증 후 제품 엔진 및 스택 확정. 연구 결과의 제품 출시 차단 유지.
 
 계획만 늘리지 않고 구체적 검증 증거/코드/테스트를 남긴다.
