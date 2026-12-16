@@ -94,8 +94,10 @@ jobs:
           from pathlib import Path
           found=False
           for line in Path(sys.argv[1]).read_text(errors="replace").splitlines():
-              if line.startswith('{"cases"'):
+              if line.startswith('{"'):
                   result=json.loads(line)
+                  if "cases" not in result or "at_most_three_ranking" not in result:
+                      continue
                   assert result["status"]=="PASS" and result["product_release_allowed"] is False
                   print("UNIFIED_CLOCK:",json.dumps(result,sort_keys=True))
                   found=True
