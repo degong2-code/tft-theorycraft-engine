@@ -3,6 +3,8 @@ from dataclasses import dataclass
 from math import isfinite
 import json
 import unittest
+import sys
+from pathlib import Path
 
 
 @dataclass(frozen=True)
@@ -95,4 +97,13 @@ if __name__ == "__main__":
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     if not result.wasSuccessful():
         raise SystemExit(1)
-    print(json.dumps(audit(example("before"), set_number=19, mode="standard", build="example-only"), sort_keys=True))
+    if len(sys.argv) != 2:
+        raise SystemExit("Supply a field observation JSON file")
+    evidence = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+    assert evidence["scope"] == "historical_observations_not_live"
+    for snapshot in evidence["snapshots"]:
+        result = audit(snapshot["observations"], set_number=evidence["set_number"],
+                       mode=evidence["mode"], build=snapshot["build"])
+        assert set(result["fields"].values()) == {"MATCHES_PREVIOUS_FIELD"}, result
+        print(json.dumps(result, sort_keys=True))
+    print("PASS: historical snapshot anchors are stale for the published 19.2 fields")
