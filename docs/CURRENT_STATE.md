@@ -71,6 +71,8 @@
 
 - [core-engine-audit-16](../research/2026-12-16-core-engine-audit-16.md): 역사적 실제 아이템 4종 통합 ShredClock 및 혼합 전수 탐색, 구현 e73df91d7b4e4241952a932f4a828d5bf616a4a7, 임의 비교/고정 슬롯 d4d6af39ed503b5db3d3b56fbe39aded85a24fe9. [run #14](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49732662320) job 153202204456 completed/success 및 원본 로그 확인. 23 unit, 기존 151 통합 재통과, 신규 harness 338회(6조건×35=210 평가, 기존 모델 126회 직접 회귀, 명시적 적중/역순 2회). EXACT20/AT_MOST35, 공허 1개 고정 EXACT10/AT_MOST15, 임의 비교 조합(고정 제약 외 포함) 검증. 10초 이질 저항 다중 대상: 주 139.185 DPS 라바돈×2+공허, 전체 194.586 DPS 라바돈+쇼진+공허. 30초 동일 저항: 대천사+라바돈+공허 전체 223.818 DPS. 최초 피해 전 MR 감소 대안은 독립 oracle만 비교, 12개 목적·조건에서 leader 불변이나 30초 이질 저항 전체 233.127 DPS로 변화; 다른 가설 민감도 미검증. 19.2 자료/관측 및 실제 게임 합법성 미확정, 전역 최적·출시 차단 유지. main 미병합.
 
+- Audit 17 구현 후보: 4종 전수 가설 민감도, exact rational 순위/동률/최악 regret, 일부 타이밍 대안 실제 엔진 검증. **CI 결과 미확정**.
+
 ## 다음 작업
 
 1. P0-2: 실제 4종 혼합 연구의 순위 민감도 확장. MR 최초 피해 전/후 oracle 결과를 시작점으로 passive eligibility, 라바돈 복수 배율, regen/lock/overflow, 타이밍/스냅샷 가설별 상위 조합 차이와 순위 안정성 검증. 근소 순위는 확정 금지. 필요시 엔진 대안 가설 경로를 명시적으로 검증.

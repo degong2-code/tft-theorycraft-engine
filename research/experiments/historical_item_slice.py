@@ -84,15 +84,20 @@ class HistoricalClock(Unified):
             for i in range(1,int(s.duration*4)+1):
                 self.schedule(F(i,4),"regen")
 
-def oracle(s,ids,*,regen_rate=None,flat_ap=0):
+def oracle(s,ids,*,regen_rate=None,flat_ap=0,compound_ap=False,
+           regen_interval=F(1,4),regen_during_lock=False,discard_overflow=False,
+           cast_start_ap=False,launch_ap=False):
     """Independent rational ledger; advance regen between action boundaries."""
     r,j,a=(ids.count(i) for i in ("deathcap","shojin","archangel"))
+    if type(regen_interval) is not F or regen_interval<=0:
+        raise ValueError("positive rational regen interval required")
+    multiplier=F(115,100)**r if compound_ap else 1+F(15*r,100)
     def ap(t):
-        return (100+60*r+18*j+30*a+20*a*(t//5)+flat_ap)*(1+F(15*r,100))
+        return (100+60*r+18*j+30*a+20*a*(t//5)+flat_ap)*multiplier
     ad=s.ad*(1+F(18*j,100))
     regen= j+a if regen_rate is None else regen_rate
     now=lock=F(0)
-    tick=F(1,4)
+    tick=regen_interval
     resource=F(s.starting_mana)
     trace=[]
     def emit(t,k,d=0,res=None):
@@ -102,19 +107,19 @@ def oracle(s,ids,*,regen_rate=None,flat_ap=0):
         nonlocal tick,resource
         t=min(t,s.duration)
         while tick<=t and regen:
-            if tick>=lock:
-                resource+=F(regen,4)
+            if tick>=lock or regen_during_lock:
+                resource+=regen*regen_interval
                 emit(tick,"regen_gain",res=resource)
             else:
                 emit(tick,"regen_blocked",res=resource)
-            tick+=F(1,4)
+            tick+=regen_interval
     while now<=s.duration:
         advance(now)
         if now>=lock and resource>=s.mana_cost:
-            resource-=s.mana_cost
+            resource=F(0) if discard_overflow else resource-s.mana_cost
             emit(now,"cast_start",res=resource)
             hit=now+s.cast_effect_delay
-            emit(hit,"cast_hit",s.active*ap(hit)/100)
+            emit(hit,"cast_hit",s.active*ap(now if cast_start_ap else hit)/100)
             lock=now+s.mana_lock
             now+=s.cast_action
             continue
@@ -130,7 +135,7 @@ def oracle(s,ids,*,regen_rate=None,flat_ap=0):
             break
         advance(hit)
         emit(hit,"attack_hit",ad)
-        emit(hit,"passive_hit",s.passive*ap(hit)/100)
+        emit(hit,"passive_hit",s.passive*ap(launch if launch_ap else hit)/100)
         if hit>=lock:
             resource+=s.mana_per_hit+5*j
         emit(hit,"mana_gain" if hit>=lock else "mana_blocked",res=resource)

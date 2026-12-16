@@ -30,16 +30,18 @@ def model(s,ids):
     # Scenario validates the full attack cycle before engine construction.
     return replace(s,period=period,windup=s.windup*period/s.period)
 
-def reference(s,ids,specs,mode="adjacent",explicit=(),prehit=False):
+def reference(s,ids,specs,mode="adjacent",explicit=(),prehit=False,*,
+              passive_eligible=False,oracle_options=None):
     v=ids.count("void")
     r,j,a=(ids.count(i) for i in ("deathcap","shojin","archangel"))
-    trace,end_ap,mana=oracle(model(s,ids),ids,regen_rate=j+a+v,flat_ap=35*v)
+    trace,end_ap,mana=oracle(model(s,ids),ids,regen_rate=j+a+v,flat_ap=35*v,
+        **(oracle_options or {}))
     select=[i for i,(slot,_,_) in enumerate(specs) if i and
             (independent_adjacent(slot,specs[0][0]) if mode=="adjacent" else slot in explicit)]
     deadlines={}
     rows=[]
     def hit(t,i,raw,via):
-        eligible=v and via!="research_passive"
+        eligible=v and (via!="research_passive" or passive_eligible)
         if prehit and eligible:
             deadlines[i]=t+5
         resistance=F(str(specs[i][1 if via=="auto" else 2]))
@@ -55,9 +57,12 @@ def reference(s,ids,specs,mode="adjacent",explicit=(),prehit=False):
             hit(t,0,d,"research_passive")
         elif k=="cast_hit":
             hit(t,0,d,"research_cast")
-            ap=(100+60*r+18*j+30*a+35*v+20*a*(t//5))*(1+F(15*r,100))
+            # Primary and splash share the same cast snapshot. Preserve the
+            # explicit historical coefficient ratio, not a second AP evaluation.
+            if not s.active:
+                raise ValueError("positive active coefficient required for splash oracle")
             for i in select:
-                hit(t,i,105*ap/100,"research_splash")
+                hit(t,i,d*105/s.active,"research_splash")
     return trace,end_ap,mana,select,deadlines,rows
 
 def verify(data,s,ids,specs,mode="adjacent",explicit=()):
