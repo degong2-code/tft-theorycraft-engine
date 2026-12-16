@@ -56,6 +56,7 @@ def items(unique=False):
 
 class Unified:
     projectile_mode=False  # opt-in research hypothesis; preserve legacy regression path
+    stochastic_mode=False
     def __init__(self,data,s,pulses=(),lifetime=F(1,2),ids=(),unique=False,seed=11):
         if lifetime<=0 or any(t<0 for t in pulses):
             raise ValueError("invalid pulse schedule")
@@ -159,7 +160,11 @@ class Unified:
                     self.sim._auto_attack(self.actor,self.target)
                     assert len(self.sim.projectiles)==count_before+1
                     projectile=self.sim.projectiles[-1]
-                    assert not projectile.is_crit and isclose(projectile.raw_damage,ad)
+                    if self.stochastic_mode:
+                        assert isclose(projectile.raw_damage,ad*(self.actor.derived_stats().crit_damage if projectile.is_crit else 1))
+                        ad=projectile.raw_damage
+                    else:
+                        assert not projectile.is_crit and isclose(projectile.raw_damage,ad)
                     assert projectile.source_uid==self.actor.uid and projectile.target_uid==self.target.uid
                     deadline=self.now+self.s.flight
                     self.flight_deadlines[id(projectile)]=deadline

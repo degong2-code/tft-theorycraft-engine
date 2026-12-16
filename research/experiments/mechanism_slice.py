@@ -26,11 +26,12 @@ from loadout_search import loadouts
 EFFECT="research_composed_effect"
 RULE_FIELDS={
     "start_ap_multiplier":{"kind","factor"},
+    "precision":{"kind","extra_crit_damage"},
     "periodic_stat":{"kind","stat","amount","interval"},
     "attack_mana":{"kind","normal","critical"},
     "mr_shred":{"kind","percent","duration"},
     "burn_wound":{"kind","percent","duration","wound","label"}}
-STAT_FIELDS={"health","attack_damage_pct","ability_power","mana_regen","attack_speed_pct","damage_amp"}
+STAT_FIELDS={"health","attack_damage_pct","ability_power","mana_regen","attack_speed_pct","damage_amp","crit_chance"}
 SUPPORTED_PERIODIC={"ability_power","attack_speed_pct"}
 
 def number(value,*,positive=False,max_value=None):
@@ -43,8 +44,8 @@ def compile_item(row):
         raise ValueError("unknown/missing item fields")
     if type(row["stats"]) is not dict or set(row["stats"])-STAT_FIELDS or type(row["rules"]) is not list:
         raise ValueError("unsupported stat or rules")
-    for v in row["stats"].values():
-        number(v)
+    for k,v in row["stats"].items():
+        number(v,max_value=1 if k=="crit_chance" else None)
     rules=[]
     for r in row["rules"]:
         if type(r) is not dict or r.get("kind") not in RULE_FIELDS or set(r)!=RULE_FIELDS[r["kind"]]:
@@ -59,6 +60,8 @@ def compile_item(row):
         elif kind=="start_ap_multiplier":
             if number(r["factor"],positive=True)<1:
                 raise ValueError("unsupported AP factor")
+        elif kind=="precision":
+            number(r["extra_crit_damage"],max_value=1)
         elif kind=="attack_mana":
             number(r["normal"]);number(r["critical"])
         elif kind=="mr_shred":
@@ -70,7 +73,7 @@ def compile_item(row):
                 raise ValueError("missing source label")
         rules.append(dict(r))
     # Single shared MR status per item index; reject ambiguous multi-writers.
-    if sum(r["kind"]=="mr_shred" for r in rules)>1:
+    if any(sum(r["kind"]==kind for r in rules)>1 for kind in ("mr_shred","precision")):
         raise ValueError("multiple shred writers per item unsupported")
     return ItemDef(id=row["id"],display_name=row["name"],is_component=False,category="advanced",
         stats=dict(row["stats"]),params={"rules":tuple(rules)},effect_id=EFFECT)
@@ -80,6 +83,8 @@ def selected(ctx,kind):
 
 @effects.register(EFFECT,effects.EffectTrigger.ON_COMBAT_START)
 def start_effects(ctx):
+    for _,r in selected(ctx,"precision"):
+        effects._grant_precision(replace(ctx,params={**dict(ctx.params),"ExtraPrecisionCritDamage":r["extra_crit_damage"]}))
     for _,r in selected(ctx,"start_ap_multiplier"):
         ctx.source.add_status(StatusEffect("research_permanent_item",native_modifiers=(
             NativeStatModifier("AbilityPower","MultiplyAdditive",1,r["factor"],
@@ -134,6 +139,8 @@ class DeclarativeClock(BurnClock):
     projectile_mode=True
     declarative_mode=True
     def __init__(self,data,s,ids,specs,healths,*,definitions,splash_at_100=F(105)):
+        if not self.stochastic_mode and any(definitions[i].stats.get("crit_chance",0) or any(r["kind"]=="precision" for r in definitions[i].params["rules"]) for i in ids):
+            raise ValueError("stochastic effects require explicitly supported probability mode")
         self.flight_deadlines={}
         self.max_in_flight=0
         self.splash_at_100=splash_at_100
@@ -144,7 +151,7 @@ class DeclarativeClock(BurnClock):
         if raw==0:
             return
         self.sim.deal_damage(self.actor,target,raw,DamageType.MAGIC,
-            source_label=label,can_crit=False,trigger_effects=self.hit_rules)
+            source_label=label,can_crit=self.stochastic_mode,trigger_effects=self.hit_rules)
     def run(self):
         result=super().run()
         assert set(self.flight_deadlines)=={id(p) for p in self.sim.projectiles}
