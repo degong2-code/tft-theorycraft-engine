@@ -2,6 +2,7 @@
 Reuse existing engine path; rational timeline and independent resistance
 intervals are test oracles only. Every legal candidate must run or fail closed.
 """
+from collections import Counter
 from dataclasses import replace
 from fractions import Fraction as F
 from itertools import product
@@ -96,7 +97,32 @@ def verify(data,s,ids,specs,mode="adjacent",explicit=()):
     finally:
         c.sim._dispose_native_levels()
 
-def search(data,seconds,specs,legal):
+def summarize(rows,legal,selected,fixed=()):
+    """Rank the evaluated pool under a requested fixed multiset; compare any legal loadout."""
+    selected,fixed=tuple(sorted(selected)),tuple(sorted(fixed))
+    if selected not in rows or not legal(selected):
+        raise ValueError("comparison outside evaluated legal pool")
+    if len(fixed)>3 or any(i not in POOL for i in fixed) or not legal(fixed):
+        raise ValueError("invalid fixed loadout")
+    required=Counter(fixed)
+    rankings={}
+    for policy in ("EXACT","AT_MOST"):
+        subset=tuple(ids for ids in rows if not (required-Counter(ids))
+            and (policy=="AT_MOST" or len(ids)==3))
+        if not subset:
+            raise ValueError("no evaluated legal candidates for constraints")
+        for objective in ("primary_dps","total_dps"):
+            ordered=rank(subset,(11,),lambda ids,seed:rows[ids][objective])
+            leader=rows[ordered[0][0]]
+            damage_key=objective.replace("_dps","_damage")
+            rankings[policy+":"+objective]={"winner":leader["ids"],"dps":leader[objective],
+                "damage":leader[damage_key],"selected":selected,"selected_dps":rows[selected][objective],
+                "selected_damage":rows[selected][damage_key],"selected_in_search":selected in subset,
+                "runner_up_dps":ordered[1][1] if len(ordered)>1 else None,"candidates":len(ordered),
+                "comparison":compare(leader[objective],rows[selected][objective])}
+    return rankings
+
+def search(data,seconds,specs,legal,*,selected=("shojin",),fixed=()):
     s=historical(seconds)
     candidates=tuple(ids for k in range(4) for ids in loadouts(POOL,k,(),legal))
     # Independent ordered Cartesian enumeration -> canonical multisets.
@@ -106,19 +132,10 @@ def search(data,seconds,specs,legal):
     for ids in candidates:
         model(s,ids)  # Fail before evaluating any candidate if scope is exceeded.
     rows={ids:verify(data,s,ids,specs) for ids in candidates}
-    selected=("shojin",)
-    rankings={}
-    for policy in ("EXACT","AT_MOST"):
-        subset=tuple(ids for ids in candidates if policy=="AT_MOST" or len(ids)==3)
-        for objective in ("primary_dps","total_dps"):
-            ordered=rank(subset,(11,),lambda ids,seed:rows[ids][objective])
-            leader=rows[ordered[0][0]]
-            rankings[policy+":"+objective]={"winner":leader["ids"],"dps":leader[objective],
-                "runner_up_dps":ordered[1][1],"candidates":len(ordered),
-                "comparison":compare(leader[objective],rows[selected][objective])}
+    rankings=summarize(rows,legal,selected,fixed)
     # A fixed-slot filter is a subset of the same exhaustive calculation.
-    fixed=loadouts(POOL,3,("void",),legal)
-    assert len(fixed)==10 and set(fixed)=={ids for ids in candidates if len(ids)==3 and "void" in ids}
+    fixed_void=loadouts(POOL,3,("void",),legal)
+    assert len(fixed_void)==10 and set(fixed_void)=={ids for ids in candidates if len(ids)==3 and "void" in ids}
     # Explicitly evaluate competing pre-hit shred hypothesis with the independent
     # oracle only, NOT as a second validated engine path or live game rule.
     alternative={}
@@ -128,8 +145,8 @@ def search(data,seconds,specs,legal):
                           float(sum(d for _,_,_,d in events)/s.duration))
     sensitivity={}
     for k,obj in enumerate(("primary_dps","total_dps")):
-        exact=[ids for ids in candidates if len(ids)==3]
-        a=max(exact,key=lambda ids:(alternative[ids][k],tuple(ids)))
+        exact=[ids for ids in candidates if len(ids)==3 and not (Counter(fixed)-Counter(ids))]
+        a=min(exact,key=lambda ids:(-alternative[ids][k],ids))
         base=rankings["EXACT:"+obj]
         sensitivity[obj]={"alternative_winner":a,"alternative_dps":alternative[a][k],
             "baseline_winner":base["winner"],"winner_changed":a!=base["winner"]}
@@ -161,7 +178,16 @@ def main(path):
                 if old is not None:
                     assert all(isclose(row[k],old[k],abs_tol=.005) for k in ("primary_damage","splash_damage","total_damage")),(ids,name)
                     regressions+=1
+            # Arbitrary user comparison, including a legal build outside fixed search.
+            constrained=summarize(rows,legal,("shojin","deathcap"),("void",))
+            assert constrained["EXACT:primary_dps"]["candidates"]==10
+            assert constrained["AT_MOST:total_dps"]["candidates"]==15
+            assert all("void" in x["winner"] and not x["selected_in_search"] for x in constrained.values())
+            assert all(x["selected"]==("deathcap","shojin") for x in constrained.values())
+            single=summarize(rows,legal,(),("void",)*3)
+            assert all(x["candidates"]==1 and x["runner_up_dps"] is None for x in single.values())
             result.append({"seconds":seconds,"scenario":name,"rankings":ranks,
+                "fixed_void_rankings":constrained,
                 "prehit_oracle_sensitivity":sensitivity})
     # Explicit target selection and item order checks, not proof for every ordering.
     ids=("deathcap","shojin","void")
