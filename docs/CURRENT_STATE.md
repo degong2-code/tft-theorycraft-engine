@@ -79,6 +79,8 @@
 
 - [core-engine-audit-20](../research/2026-12-16-core-engine-audit-20.md): 고공속/공격 진행/구인수 외부 기능 탐색 후 실제 MIT native _auto_attack/Projectile/_advance_projectiles/guinsoos_stacking_attack_speed를 직접 재사용. 선택적 action phase/flight 분리, attack-start cadence snapshot, 기존 .17+.43=.60초 기준 actor phase를 공속 비율로 스케일하는 명시 가설. 기존 기준 보존. 구현 6258a7438e46feec199344771a1de7224d7ac8c2, [run #19](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49737837314) job 153219118343 completed/success 원본 로그 231268자 확인. 신규 535회(6종 모든 259 순열×2=518, 구인수 선택 사례14, long-flight2발 동시1, native death fizzle1, legacy no-item1), 이전 5997 회귀 PASS. 이전 timing 차단 8 multiset 포함, 새 가설에서 84 multiset 전체 통과; 10/30초 최고 결과는 Audit19 .2초 대안과 동일하나 두 모델의 정확도 입증 아님. 기본 flight .17에서는 동시 비행 최대1, 인위적 flight1초에서는2. 구인수 30초 1/2/3개 AS2.24/3.78/5, 전체 DPS108.837/154.900/203.663. 구인수 포함 7종 전수는 아직 미실행. 실제 중간 공속 변경 진행률, launch/cast 취소와 mana 시점, 실측 AS cap/회복, finite HP retarget/19.2 미검증. 사용자 지시 외부 기능 폭넓은 탐색을 PROJECT_CANON v0.3, QUALITY_POLICY 및 HANDOFF_PROTOCOL 필수 게이트로 보강(8631feb72a12986fdc24a5d85e7c5dae92446b0c), [탐색 보고서](../research/2026-12-16-projectile-reuse-survey.md). 전역 최적/출시 차단, main 미병합.
 
+- Audit 21 구현 후보: 7종 120 multiset/400 ordered candidates 및 공격 진행률 보존 oracle 대안, 기존 native engine 직접 재사용. 구현 0055adf419be5e710ee3fcebca89402ac9b52a30, [run #20](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49740245462) 결과 미확정. 선행 외부 탐색 보강은 projectile-reuse-survey Audit21 절 참조. 출시/전역 최적 차단 유지.
+
 ## 다음 작업
 
 1. 구인수 포함 7종 부분집합의 0~3슬롯 120 multiset(정확3=84) 및 필요한 순열 완전 탐색, finite survival 및 새 시간 가설 preflight. 기존 코드 활용, 고공속/공격 진행 실측이 없으므로 기준 모델과 대안 명시. 공격 진행 중 공속 변화 처리의 실제 자료/기존 구현 탐색을 지속(이미 조사한 survey를 출발점으로 신규 근거 집중), snapshot 대비 진행률 대안에 민감도 필요한 경우만 추가. .2초 대안/선택적 actor phase 모두 현행 게임 확정값 아님.

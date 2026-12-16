@@ -27,3 +27,18 @@ Carson 역사적 build blob 013c3d134eb6b6c71a90958c893c56211c4ba634 DA_Guinsoos
 채택: 기존 MIT의 실제 launch/projectile queue/landing 및 Guinsoo hook을 유지. 별도의 공격 행동 수명과 비행 완료 시각을 기존 Fraction clock에서 독립 처리하는 작은 선택적 연구 경로. 기준 AS에서 기존 .17+.43=.60초 actor phase, attack-start AS 비율로 스케일, 비행은 독립. 이것은 근거에서 착안한 명시적 대안으로 현행 TFT 확정값이 아님. 기존 기준 모델을 폐기하지 않음. 공격 진행 중 AS 변화는 다음 공격 시작에 반영하는 snapshot 가설만 이번 범위. 고공속에서 .2초로 recovery를 임의 변경한 이전 우회와 구분. 실제 projectile fizzle primitive를 재사용하되 유한 HP retarget는 아직 별도. 테스트 증거는 Audit 20 보고서 및 실제 CI 참조.
 
 한계: 모든 공개 프로젝트 및 상용 비공개 구현의 완전 탐색은 아님. 일부 신규 후보는 검색/트리 수준이며 실제 실행하지 않음. 이번 선정은 기존 Python MIT core와 즉시 통합 가능성 및 라이선스 측면에서 근거가 강한 후보에 대한 제한 연구 결정이며 최종 제품 기술 스택 확정 아님.
+
+## Audit 21 후속 탐색 — 진행 중 AS 및 전수 탐색
+
+2026-12-16 KST. Audit20에서 검토한 후보를 바탕으로 신규 공백(진행 중 공속 변화, 후보 전수 탐색)에 집중. 한국어/영어/중국어 일반 검색, 공개 서비스 본문, GitHub 실제 구현 재확인, 다른 게임의 가속 스케줄러 선례를 조사했다.
+
+- TFTraits https://tftraits.com/ 실제 홈페이지 DPS Calculator 설명 확인: 아이템 단독 성능 상위 12종으로 조합 탐색을 제한한다고 명시한다. 대상/시간/특성/피해 그래프 등 UX 벤치마크로 유용하나, 우리 전수 탐색 요건에는 그 후보 필터를 도입하지 않는다. 단독 아이템 순위로 시너지 후보를 제거하지 않는 기존 loadout_search 재사용. 실제 내부 코드/실행/권리 미확인.
+- TFTClimb https://www.tftclimb.com/en/tools/tft-dps-calculator?c=xayah 실제 본문 확인: 최대 네 빌드, 각 24회 평균, 누락 능력치 추정 및 19.1 표시. 붉은 버프 amp6% 표기(기존 19.1c 원시 근거/19.2 보조 표의 3%와 불일치). 기능 비교에 사용하되 직접 수치/최적화/정확도 기준으로 채택하지 않음.
+- Cookpit https://cookpit.app/mechanic/attack-speed/ 실제 본문 Set18: bonus AS 합산, 기본 AS 곱, 5.00 상한 및 준비/쿨다운 단계 스케일 설명. 원문이 일반 LoL wiki에도 의존하고 있어 실제 Set19 진행 중 변경 동작 증명이 아님.
+- TopMeta https://topmeta.gg/en/tables/combat/ 실제 본문: 5.0 cap, 합산 AS, 마나/치명타 개요. 제목 Set19지만 본문에 Set18 언급 혼재; 최신 규칙 정본으로 사용하지 않음.
+- TFTraits https://tftraits.com/champions/jinx 실제 본문: 챔피언별 준비/회복 구간을 모델링한 사례. AS가 시전 간격/효과에 미치는 설명이 있으나 직스 진행 중 AS 규칙 증거 아님.
+- TFTips 중국어 페이지 https://tftips.app/zh/specs/battle 검색 색인 확인, 직접 접근 실패. LoL TFT wiki attack speed 검색 결과 직접 접근 실패. 한국어 구인수 변경 분석은 과거 Set14 사례, 19.2 규칙으로 채택하지 않음.
+- SimulationCraft https://github.com/simulationcraft/simc/blob/HEAD/engine/action/attack.cpp 실제 GitHub 파일 조회, blob 05052a98f1062ee42ff52c1bc9d77f81721c4282, attack_t::reschedule_auto_attack에서 이미 진행 중인 공격의 잔여 시간을 속도 변화 비율에 따라 갱신하고 이벤트를 재예약하는 구현 확인. COPYING blob 94a9ed024d3859793618152ea559a168bbcbb5e2 GPLv3. 이전 WoWSims 사례와 함께 기술 선례, TFT 실제 규칙이나 직접 재사용 근거가 아님. 외부 코드를 복사하지 않음.
+- Riot 공식 19.2 https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/ 본문 재확인: 내셔 AS10→15% 명시. 후속 치명타 연구의 변경 근거이며 현 audit의 역사적 아이템 풀에는 미적용.
+
+판단: 일곱 아이템 전수는 신규 엔진 구현이 아니라 기존 검증된 ordered loadouts/ProjectileClock/finite-HP reference의 범위 확장. 새로운 공속 진행 처리에는 현행 TFT 확정 근거가 부족해 기존 시작 시 snapshot 가설을 유지. 진행률 보존 대안은 이전에 검토한 다른 게임의 기술 원리와 일반 구간 적분에 기초한 독립 유리수 oracle로만 비교, 실제 engine port 및 채택은 보류한다. 실제 game 규칙을 새로 확정할 수 있는 자료는 확보하지 못했다. 외부 도구의 정확도·라이선스·실행을 이번 조사에서 전체 인증한 것은 아니다.
