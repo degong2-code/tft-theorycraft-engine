@@ -51,7 +51,9 @@ def permanent(ctx,operation,value):
 def deathcap(ctx):
     # Upstream projects total AP/100, unlike original exported internal AP.
     # Apply the documented total-AP multiplier, not raw compensating AddFinal.
-    permanent(ctx,"MultiplyAdditive",1.15)
+    ctx.source.add_status(StatusEffect("research_permanent_item",native_modifiers=(
+        NativeStatModifier("AbilityPower","MultiplyAdditive",1,1.15,
+            attribute_owner="TFTDamageAttributes"),)))
 
 @effects.register(STAFF,effects.EffectTrigger.PERIODIC)
 def archangel(ctx):
@@ -71,7 +73,9 @@ class HistoricalClock(Unified):
         b=build(data,s,F(0),equipped=tuple(defs[i] for i in ids),ability_id=ABILITY)
         self.sim,self.actor,self.target=b.sim,b.actor,b.target
         self.sim.research_clock=self
-        self.sim._fire_item_triggers(self.actor,effects.EffectTrigger.ON_COMBAT_START)
+        # Constructor already dispatched combat-start hooks, exactly once per copy.
+        assert len(self.actor.status_effects)==ids.count("deathcap")
+        self.owned=[(status,s.duration+1) for status in self.actor.status_effects]
         self.schedule(F(0),"decide")
         if ids.count("archangel"):
             for t in range(5,int(s.duration)+1,5):
