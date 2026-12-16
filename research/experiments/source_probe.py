@@ -23,11 +23,14 @@ def summarize(obj):
     if isinstance(data, dict):
         records = [x for x in data.values() if isinstance(x, dict)]
         out['records'] = len(data)
+        out['data_sha256'] = hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=True, separators=(',', ':')).encode()).hexdigest()
         out['field_counts'] = dict(collections.Counter(k for x in records for k in x).most_common(30))
         out['set19_id_count'] = sum(bool(re.match(r'(?i)(DA_19_|TFT19_)', str(x.get('id', k)))) for k, x in data.items() if isinstance(x, dict))
     sets = obj.get('setData')
     if isinstance(sets, list):
-        out['sets'] = [{'number': x.get('number'), 'mutator': str(x.get('mutator', ''))[:80], 'champions': len(x.get('champions') or [])} for x in sets if isinstance(x, dict)][:30]
+        out['set_count'] = len(sets)
+        out['set_number_counts'] = dict(collections.Counter(str(x.get('number')) for x in sets if isinstance(x, dict)))
+        out['set19_modes'] = [{'number': x.get('number'), 'mutator': str(x.get('mutator', ''))[:80], 'champions': len(x.get('champions') or [])} for x in sets if isinstance(x, dict) and (str(x.get('number')) == '19' or re.search(r'(?:TFTSet|Set)19(?:\D|$)', str(x.get('mutator', '')), re.I))]
     return out
 
 
@@ -58,6 +61,17 @@ def probe(url):
     return obj
 
 
+def compare_records(older, newer):
+    if not isinstance(older, dict) or not isinstance(newer, dict):
+        return None
+    a, b = older.get('data'), newer.get('data')
+    if not isinstance(a, dict) or not isinstance(b, dict):
+        return None
+    shared = a.keys() & b.keys()
+    changed = sum(a[k] != b[k] for k in shared)
+    return {'added': len(b.keys() - a.keys()), 'removed': len(a.keys() - b.keys()), 'changed': changed, 'unchanged': len(shared) - changed}
+
+
 def main():
     versions = probe(ROOT + '/api/versions.json')
     # Historical references are candidates, not assertions of current patch mapping.
@@ -65,10 +79,14 @@ def main():
     if isinstance(versions, list) and versions and isinstance(versions[0], str) and re.fullmatch(r'\d+\.\d+\.\d+', versions[0]):
         selected.insert(0, versions[0])
         print(json.dumps({'cdn_latest': versions[0]}), flush=True)
+    snapshots = {}
     for ver in dict.fromkeys(selected):
-        for name in ('tft-champion', 'tft-trait', 'tft-item', 'tft-augments'):
-            probe(f'{ROOT}/cdn/{ver}/data/en_US/{name}.json')
-        probe(f'{ROOT}/cdn/{ver}/data/ko_KR/tft-champion.json')
+        for lang, name in [('en_US', n) for n in ('tft-champion', 'tft-trait', 'tft-item', 'tft-augments')] + [('ko_KR', 'tft-champion')]:
+            snapshots[ver, lang, name] = probe(f'{ROOT}/cdn/{ver}/data/{lang}/{name}.json')
+    for ver, lang, name in snapshots:
+        if ver == '16.23.1':
+            diff = compare_records(snapshots[ver, lang, name], snapshots.get(('16.24.1', lang, name)))
+            print(json.dumps({'compare_cdn': ['16.23.1', '16.24.1'], 'lang': lang, 'file': name, 'record_diff': diff}), flush=True)
     probe('https://raw.communitydragon.org/16.24/cdragon/tft/en_us.json')
     probe('https://lolchess.gg/champions/set19/ahri?hl=en-US')
     # Undocumented third-party endpoints are not automatically queried.
