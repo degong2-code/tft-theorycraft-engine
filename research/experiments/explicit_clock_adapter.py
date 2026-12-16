@@ -118,7 +118,7 @@ class Clock:
         return self.trace
 
 
-def build(data, scenario, spawn, *, equipped=(), ability_id=ID, seed=11):
+def build(data, scenario, spawn, *, equipped=(), ability_id=ID, seed=11, target_specs=(((0,3),0.,0.),)):
     registry = ItemRegistry({**data.items, **{item.id:item for item in equipped}},data.config.max_items_per_unit)
     base = data.champions["TFT17_Kindred"]
     target_base = data.champions["TFT17_Poppy"]
@@ -133,13 +133,18 @@ def build(data, scenario, spawn, *, equipped=(), ability_id=ID, seed=11):
             attack_damage=(0.,)*3,attack_speed=.01,starting_mana=0.,
             max_mana=1e6,mana_per_attack=0.,crit_chance=0.))
     actor = UnitInstance(champ,1,list(equipped),registry=registry)
-    target = UnitInstance(dummy,1,registry=registry)
+    target_specs=tuple(target_specs)
+    if not target_specs or len({slot for slot,_,_ in target_specs})!=len(target_specs):
+        raise ValueError('nonempty unique target slots required')
+    targets=[UnitInstance(replace(dummy,stats=replace(dummy.stats,armor=armor,magic_resist=mr)),1,registry=registry)
+             for _,armor,mr in target_specs]
+    target=targets[0]
     board = Board()
     place_team([actor],[(0,3)],team=0,board=board)
-    place_team([target],[(0,3)],team=1,board=board)
+    place_team(targets,[slot for slot,_,_ in target_specs],team=1,board=board)
     cfg = replace(data.config.combat,role_mana_per_second={},damage_mana_roles=frozenset(),
         mana_lock_seconds=float(scenario.mana_lock),sudden_death_start_seconds=float(scenario.duration)+100)
-    sim = CombatSimulator([actor],[target],data,seed=seed,board=board,config=cfg)
+    sim = CombatSimulator([actor],targets,data,seed=seed,board=board,config=cfg)
     return Clock(sim,actor,target,scenario,spawn)
 
 

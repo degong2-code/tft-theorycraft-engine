@@ -98,6 +98,10 @@ class Unified:
         self.schedule(self.now+self.s.cast_effect_delay,"cast_hit")
         self.schedule(self.now+self.s.cast_action,"decide")
 
+    def cast_impact(self, damage):
+        self.sim.deal_damage(self.actor,self.target,damage,DamageType.MAGIC,
+            source_label="research_cast",can_crit=False,trigger_effects=False)
+
     def run(self):
         while self.queue and self.queue[0][0]<=self.s.duration:
             self.now,_,_,kind,payload=heappop(self.queue)
@@ -137,7 +141,9 @@ class Unified:
                 ap=self.actor.derived_stats().ability_power
                 self.sim._land_attack(self.actor,self.target,ad,DamageType.PHYSICAL,False)
                 passive_damage=float(self.s.passive)*ap/100
-                assert isclose(before-self.target.current_hp,ad+passive_damage,abs_tol=1e-5)
+                expected_loss=(ad*self.sim.mitigation_multiplier(self.target,DamageType.PHYSICAL)
+                    +passive_damage*self.sim.mitigation_multiplier(self.target,DamageType.MAGIC))
+                assert isclose(before-self.target.current_hp,expected_loss,abs_tol=1e-5)
                 self.note("attack_hit",ad)
                 self.note("passive_hit",passive_damage)
                 self.note("mana_gain" if self.now>=self.locked_until else "mana_blocked",
@@ -150,8 +156,7 @@ class Unified:
                 self.note("cast_spawn")
             elif kind=="cast_hit":
                 damage=float(self.s.active)*self.actor.derived_stats().ability_power/100
-                self.sim.deal_damage(self.actor,self.target,damage,DamageType.MAGIC,
-                    source_label="research_cast",can_crit=False,trigger_effects=False)
+                self.cast_impact(damage)
                 self.note("cast_hit",damage)
             else:
                 raise AssertionError(kind)
