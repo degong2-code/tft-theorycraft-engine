@@ -118,12 +118,12 @@ class Clock:
         return self.trace
 
 
-def build(data, scenario, spawn, *, equipped=(), ability_id=ID, seed=11, target_specs=(((0,3),0.,0.),), target_max_health=None, simulator_cls=CombatSimulator, actor_role=None, target_roles=None):
+def build(data, scenario, spawn, *, equipped=(), ability_id=ID, seed=11, target_specs=(((0,3),0.,0.),), target_max_health=None, simulator_cls=CombatSimulator, actor_role=None, target_roles=None, ability_params=None):
     registry = ItemRegistry({**data.items, **{item.id:item for item in equipped}},data.config.max_items_per_unit)
     base = data.champions["TFT17_Kindred"]
     target_base = data.champions["TFT17_Poppy"]
     champ = replace(base,role=base.role if actor_role is None else actor_role,traits=(),ability=AbilityDef("Research spell","mana",ability_id,
-        params={"passive":float(scenario.passive)}),
+        params={"passive":float(scenario.passive)} if ability_params is None else dict(ability_params)),
         stats=replace(base.stats,health=(900.,)*3,attack_damage=(float(scenario.ad),)*3,
             attack_speed=float(1/scenario.period),attack_range=4,crit_chance=0.,
             starting_mana=float(scenario.starting_mana),max_mana=float(scenario.mana_cost),
