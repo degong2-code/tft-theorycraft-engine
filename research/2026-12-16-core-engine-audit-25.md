@@ -25,7 +25,7 @@ calebyhan/tft_rl MIT bf0ddd3bd54bac6c88439fdde0b13aa8ca189ca5 실제 코드:
 
 stat_multiplier_slice.py: fixed-cadence noncrit two stationary surviving targets, synthetic items only. Independent rational oracle computes AD/AP/maxHP using flat stats and additive+compound factors, all-source mana multiplier, attack/bonus/regen/initial mana, lock/overflow, cast starts and ordered damage. Native path comparison uses existing exact clock, checks stats/current HP/final mana, cast log, per-target damage and actual loss. 24 cases (includes 6 orders each of two 3-item multisets), 5 rejection checks. Hand anchors: (100*(1+.6+.2))*1.30*1.20=280.8 AD, same AP; (900+100+50)*1.20*1.20=1512 maxHP. Two identical 1.15 additive AD copies with +60% each => 286 AD. Two 1.15 mana factors => 1.3225. These are declared synthetic rules, not actual live stacking data.
 
-CI [run #25](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49749118628), final result not yet confirmed. Actual output required before PASS report.
+CI [run #25](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49749118628), job 153255855943 completed/success. Raw log 269829 chars, 24 engine/oracle +5 invalid =29 신규 PASS. 기존 9914 회귀 PASS, 총9943 실행(중복 포함). 합성 (a,b,c) 6순서 모두 AD/AP280.800056, HP1511.999756, total DPS561.600113; (a,r,t) 6순서 모두 mana factor1.5, cast starts3, total DPS531.555600. Two 1.15 mana multipliers yield1.3225. Float32 tolerance vs exact rational, no live rule promotion.
 
 ## 한계/후속
 
