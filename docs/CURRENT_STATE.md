@@ -50,6 +50,8 @@
 
 - [core-engine-audit-13](../research/2026-12-16-core-engine-audit-13.md): 사용자 확정 DPS/총 피해 및 스플래시 핵심 범위. 실제 MIT 다중 대상/hex 거리/저항/피해 코어 재사용, 역사적 직스 2성 주 대상 235/인접 105(100 AP). 구현 cbd7a8422e7ba07f8ab0f8b49ce7535419933012 및 정밀도/차단 검증 cd0742a241df18741ae583cd3c7799729ac7cb26. [run #8](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49728024936) 및 [#9](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49728110718) job success/실제 로그: 신규 29회 PASS(경계 7, 10/30초 각 10개 정확히 3슬롯, 비교 2), 잘못된 입력 5개 차단, 기존 회귀 7+8 unit tests 및 14+8+39+41 실행 통과. 무장착 10초 주 732/인접2명 추가210/전체942, 비인접0. 30초 부분집합 주 대상 1위 라바돈×2+대천사 280.9027 DPS, 전체 1위 대천사×2+쇼진 412.1773 DPS(동일 배치의 전체 기준). 실제 게임 추천 아님. 간편 명시 대상/정밀 고정 배치 지원 연구, 실제 19.2/다중 유닛 이동·사망·광역 proc 미검증. 두 목적 모두 전역 탐색 차단. 정본/설계/로드맵 갱신. main 미병합.
 
+- [core-engine-audit-14](../research/2026-12-16-core-engine-audit-14.md): Action/Packet/Rule owner identity 및 once-per-action/target/packet 연구 계약. 구현 fe830ea9761464820316e4c2bcc2a92a5542530a, owner binding 29cb03566dbf8bf5b78d35976aea52b6762cb87c. [run #11](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49728885698) job success/로그 확인: 신규 단위8 + 실제 MIT 합성 발동 통합9 PASS, 기존 7+8 unit 및 14+8+39+41+29 실행 회귀. 3명 적중에서 action +2 vs target/packet +6 mana, 독립 copy 2개 +4, 마나 잠금 +0. 같은 대상 복수 hit/추가 wave/동일 시각 다른 공격자/중복 packet/잘못된 scope 검증. 실제 아이템 효과로 승인 아님. 역사적 공허 지팡이/최후 속삭임/모렐로/붉은 버프/내셔/철퇴 원시 효과 재확인, 미구현. batch 이후 발동 및 피해 적용 전 중복 방지 미완. main 미병합.
+
 ## 확정 및 후보
 
 - 사용자 결정: Public 저장소. SHA-1 설정 권장 안내, 저장소 해시 방식 자체는 별도 검증하지 않았다.
@@ -63,11 +65,11 @@
 - 기존 Teamfight Simulator 조회 최신 커밋은 2024-03-16, README는 6.5 기준. package.json에 ISC 표기 있으나 LICENSE 및 LICENSE.md 미조회. 실제 코드/의존 권리/실행 감사 미완료. 직접 재사용 보류.
 - TFTraits 공개 모델의 타이밍 설명 및 일부 수치 확인, 실제 동일 조건 실행/게임 일치 미검증. Fight Lab WASM/자료 권리·버전 미확인. tft_rl MIT의 83개 전투 테스트 반복 통과, 자체 전수 탐색 및 native reducer/실제 dynamic item/ability hook 통합 실증. 전체 제품 엔진 채택/Set19 이전/브라우저 성능 미결정.
 - 전투 수식·타이밍·효과·상호작용 및 관측 미검증.
-- G0~G6 제품 전체 미통과. audit 01~13 참조. 고정 다중 대상 29회 PASS, 기존 회귀 재통과. 실제 게임 정확도/현행 데이터/제품 미검증.
+- G0~G6 제품 전체 미통과. audit 01~14 참조. 신규 발동 계약 8 unit tests 및 9 통합 실행 PASS, 기존 회귀 재통과. 실제 게임 정확도/현행 데이터/제품 미검증.
 
 ## 다음 작업
 
-1. RULE-03: 대상별 피해·주 대상/전체 목적 계약 유지. 다음 다중 적중 효과의 event identity 및 once-per-cast/once-per-target 규칙을 검증하고 범위 형태/유한 HP/사망/타겟 변경은 필요한 단계에서 확장. 현재 연구 모델의 고정 대상 전제를 유지하며 무제한 일반화 금지.
-2. 실제 아이템 3종 가정 민감도 및 현행 19.2 원시 데이터/실제 타이밍·마나·스냅샷 관측 확보. 구인수 높은 AS와 중첩 투사체 및 내셔 crit 연계 효과 검증.
-3. 제한 범위 계산 UI와 성능 실증(주 대상/추가/전체 DPS 및 총 피해, 명시 적중 수/대상별 저항, 추후 보드 배치). 전역 최적/출시 차단 유지.
+1. RULE-03: 실제 대상별 저항 감소(공허의 지팡이 등) 작은 연구 모델 연결. 적중 전후 적용/지속시간/갱신/중복/대상별 귀속 및 피해 전 ID 중복 차단 검증. burn은 대상 최대 HP 및 유한 HP/사망 모델을 먼저 명시. 실제 광역 proc 규칙을 합성 scope로 확정하지 않음.
+2. 구인수 높은 AS와 중첩 투사체, 내셔 치명타 연계 마나 검증. 실제 19.2 상세 자료/관측, 기존 3종 아이템 가정 민감도 검증.
+3. 제한 범위 계산 UI와 성능 실증(주 대상/추가/전체 DPS 및 총 피해, 명시 적중 조건/저항). 전역 최적/출시 차단 유지.
 4. PR #4 검토, 스택/권리 ADR. main과 작업 브랜치 구분.
