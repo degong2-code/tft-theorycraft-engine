@@ -7,7 +7,7 @@ Only the declared finite-survival, noncritical, fixed-target scope is admitted.
 from dataclasses import fields,replace
 from fractions import Fraction as F
 from pathlib import Path
-from math import isclose,isfinite
+from math import isclose,isfinite,prod
 import json
 import sys
 from engine import effects
@@ -26,6 +26,9 @@ from loadout_search import loadouts
 EFFECT="research_composed_effect"
 RULE_FIELDS={
     "start_ap_multiplier":{"kind","factor"},
+    "start_stat_multiplier":{"kind","stat","factor","stacking"},
+    "mana_gain_multiplier":{"kind","factor"},
+    "initial_mana":{"kind","amount"},
     "precision":{"kind","extra_crit_damage"},
     "periodic_stat":{"kind","stat","amount","interval"},
     "attack_mana":{"kind","normal","critical"},
@@ -33,6 +36,7 @@ RULE_FIELDS={
     "burn_wound":{"kind","percent","duration","wound","label"}}
 STAT_FIELDS={"health","attack_damage_pct","ability_power","mana_regen","attack_speed_pct","damage_amp","crit_chance"}
 SUPPORTED_PERIODIC={"ability_power","attack_speed_pct"}
+MULTIPLIER_ATTRIBUTES={"attack_damage":"AttackDamage","ability_power":"AbilityPower","max_health":"HealthMax"}
 
 def number(value,*,positive=False,max_value=None):
     if type(value) not in (float,int) or not isfinite(value) or value<0 or (positive and value==0) or (max_value is not None and value>max_value):
@@ -60,6 +64,13 @@ def compile_item(row):
         elif kind=="start_ap_multiplier":
             if number(r["factor"],positive=True)<1:
                 raise ValueError("unsupported AP factor")
+        elif kind in ("start_stat_multiplier","mana_gain_multiplier"):
+            if number(r["factor"],positive=True,max_value=4)<1:
+                raise ValueError("unsupported multiplier")
+            if kind=="start_stat_multiplier" and (r["stat"] not in MULTIPLIER_ATTRIBUTES or r["stacking"] not in ("additive","compound")):
+                raise ValueError("unsupported stat multiplier contract")
+        elif kind=="initial_mana":
+            number(r["amount"],max_value=1000)
         elif kind=="precision":
             number(r["extra_crit_damage"],max_value=1)
         elif kind=="attack_mana":
@@ -76,7 +87,8 @@ def compile_item(row):
     if any(sum(r["kind"]==kind for r in rules)>1 for kind in ("mr_shred","precision")):
         raise ValueError("multiple shred writers per item unsupported")
     return ItemDef(id=row["id"],display_name=row["name"],is_component=False,category="advanced",
-        stats=dict(row["stats"]),params={"rules":tuple(rules)},effect_id=EFFECT)
+        stats=dict(row["stats"]),params={"rules":tuple(rules),"NativeItemStats":{
+            "ManaMultiplier":prod(r["factor"] for r in rules if r["kind"]=="mana_gain_multiplier")}},effect_id=EFFECT)
 
 def selected(ctx,kind):
     return [(i,r) for i,r in enumerate(ctx.params["rules"]) if r["kind"]==kind]
@@ -85,10 +97,19 @@ def selected(ctx,kind):
 def start_effects(ctx):
     for _,r in selected(ctx,"precision"):
         effects._grant_precision(replace(ctx,params={**dict(ctx.params),"ExtraPrecisionCritDamage":r["extra_crit_damage"]}))
-    for _,r in selected(ctx,"start_ap_multiplier"):
+    for r in ctx.params["rules"]:
+        if r["kind"] not in ("start_ap_multiplier","start_stat_multiplier"):
+            continue
+        # Legacy AP rule is just an alias for the same native primitive.
+        stat=r.get("stat","ability_power")
+        operation="MultiplyCompound" if r.get("stacking")=="compound" else "MultiplyAdditive"
+        before=ctx.source.derived_stats().max_health if stat=="max_health" else None
         ctx.source.add_status(StatusEffect("research_permanent_item",native_modifiers=(
-            NativeStatModifier("AbilityPower","MultiplyAdditive",1,r["factor"],
+            NativeStatModifier(MULTIPLIER_ATTRIBUTES[stat],operation,1,r["factor"],
                 attribute_owner="TFTDamageAttributes"),)))
+        if before is not None:
+            # Combat-start full-health admission only; never a midfight heal rule.
+            ctx.source.current_hp+=ctx.source.derived_stats().max_health-before
 
 @effects.register(EFFECT,effects.EffectTrigger.PERIODIC)
 def periodic_effects(ctx):
@@ -146,6 +167,12 @@ class DeclarativeClock(BurnClock):
         self.splash_at_100=splash_at_100
         self.hit_rules=any(r["kind"] in ("mr_shred","burn_wound") for i in ids for r in definitions[i].params["rules"])
         super().__init__(data,s,ids,specs,healths,definitions=definitions)
+        # All item multipliers are installed before these t=0 resource grants.
+        # Explicit model choice: starting resource is not a grant, these are.
+        for i in ids:
+            for r in definitions[i].params["rules"]:
+                if r["kind"]=="initial_mana":
+                    self.sim.grant_mana(self.actor,r["amount"],reason="research_initial_mana")
     def spell_packet(self,target,raw,label):
         # Zero coefficient means no damage packet, not a zero-damage proc.
         if raw==0:
