@@ -10,6 +10,7 @@ on:
       - 'research/experiments/upstream_dps_harness.py'
       - 'research/experiments/upstream_dps_harness_v2.py'
       - 'research/experiments/loadout_search.py'
+      - 'research/experiments/coverage_guard.py'
 permissions:
   contents: read
 concurrency:
@@ -27,6 +28,8 @@ jobs:
         run: python3 research/experiments/model_counterexamples.py
       - name: Loadout contract independent tests
         run: python3 research/experiments/loadout_search.py
+      - name: Coverage guard independent tests
+        run: python3 research/experiments/coverage_guard.py
       - name: Probe public sources (metadata only)
         run: python3 research/experiments/source_probe.py
   upstream-combat:
