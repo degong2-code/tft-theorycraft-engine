@@ -91,14 +91,16 @@ class Unified:
         return self.actor.current_mana>=self.s.mana_cost and self.now>=self.locked_until
 
     def commit_spell(self):
+        # Allocate at admission, not impact time: overlapping casts retain identity.
+        self.cast_serial=getattr(self,"cast_serial",0)+1
         self.note("cast_start",r=q(self.actor.current_mana))
         self.locked_until=self.now+self.s.mana_lock
         self.actor.mana_locked_until=float(self.locked_until)
         self.schedule(self.now+min(F(".3183"),self.s.cast_effect_delay),"cast_spawn")
-        self.schedule(self.now+self.s.cast_effect_delay,"cast_hit")
+        self.schedule(self.now+self.s.cast_effect_delay,"cast_hit",self.cast_serial)
         self.schedule(self.now+self.s.cast_action,"decide")
 
-    def cast_impact(self, damage):
+    def cast_impact(self, damage, cast_id):
         self.sim.deal_damage(self.actor,self.target,damage,DamageType.MAGIC,
             source_label="research_cast",can_crit=False,trigger_effects=False)
 
@@ -156,7 +158,7 @@ class Unified:
                 self.note("cast_spawn")
             elif kind=="cast_hit":
                 damage=float(self.s.active)*self.actor.derived_stats().ability_power/100
-                self.cast_impact(damage)
+                self.cast_impact(damage,payload)
                 self.note("cast_hit",damage)
             else:
                 raise AssertionError(kind)

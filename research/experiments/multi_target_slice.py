@@ -18,6 +18,7 @@ from champion_timing_reference import historical
 from loadout_search import loadouts,compare
 from coverage_guard import Assessment
 from research_optimizer import research_search
+from proc_contract import Action, Packet, ProcLedger
 
 # Historical 2-star coefficient: 105 magic damage at 100 AP.
 SPLASH_AT_100_AP=F(105)
@@ -50,8 +51,14 @@ class SplashClock(HistoricalClock):
         self.secondaries=tuple(u for u,(slot,_,_) in zip(self.targets[1:],specs[1:])
             if (distance(u.position,self.target.position)==1 if selected is None else slot in selected))
         self.splash_events=[]
-    def cast_impact(self,damage):
-        super().cast_impact(damage)
+        self.proc_ledger=ProcLedger()
+        self.proc_rules=()
+        self.damage_packets=[]
+    def cast_impact(self,damage,cast_id):
+        action=Action(self.actor.uid,cast_id,'cast')
+        before=self.target.current_hp
+        super().cast_impact(damage,cast_id)
+        packets=[Packet(action,0,self.target.uid,self.now,'primary',before-self.target.current_hp)]
         # One spell cast, distinct damage packets; no repeated mana or attack hooks.
         ap=self.actor.derived_stats().ability_power
         raw=float(SPLASH_AT_100_AP)*ap/100
@@ -60,7 +67,18 @@ class SplashClock(HistoricalClock):
             before=target.current_hp
             self.sim.deal_damage(self.actor,target,raw,DamageType.MAGIC,
                 source_label="research_splash",can_crit=False,trigger_effects=False)
-            self.splash_events.append((self.now,target.uid,raw,before-target.current_hp))
+            loss=before-target.current_hp
+            self.splash_events.append((self.now,target.uid,raw,loss))
+            packets.append(Packet(action,len(packets),target.uid,self.now,'secondary',loss))
+        # One resolved batch, explicit scope of outgoing research procs.
+        # Existing core's victim-side hooks remain governed by the core.
+        grants=self.proc_ledger.route(packets,self.proc_rules)
+        self.damage_packets.extend(packets)
+        self.on_scoped_procs(grants)
+
+    def on_scoped_procs(self,grants):
+        if grants:
+            raise NotImplementedError('proc execution requires explicit handler')
 
 
 def independent_adjacent(slot,primary):
@@ -112,6 +130,10 @@ def verify(data,s,ids,specs=DEFAULT,mode="adjacent",explicit=()):
         assert isclose(c.actor.current_mana,float(end_mana),abs_tol=1e-6)
         assert [e.t for e in logs if e.kind==EventKind.CAST]==[round(float(t),4) for t,k,_,_ in expected if k=="cast_start"]
         assert len(c.splash_events)==len(select)*sum(k=="cast_hit" for _,k,_,_ in expected)
+        assert len(c.damage_packets)==(1+len(select))*sum(k=="cast_hit" for _,k,_,_ in expected)
+        assert len({(p.action,p.index) for p in c.damage_packets})==len(c.damage_packets)
+        assert len({p.action for p in c.damage_packets})==sum(k=="cast_hit" for _,k,_,_ in expected)
+        assert all(p.action.source==c.actor.uid for p in c.damage_packets)
         duration=float(s.duration)
         total=sum(amounts)
         result={"ids":ids,"seconds":duration,"mode":mode,"target_count":len(targets),
