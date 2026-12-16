@@ -15,8 +15,12 @@ c93ffb57a6d1aa09ee4b3bb90b56e8af23bc9737: mechanism_slice extends event_stat_sta
 
 event_packet_slice.py: actual _land_attack and deal_damage with ordered fixed synthetic events, no manual effect-hook invocation; raw crit packet damage pre-resolved, can_crit false, is_crit true. Independently calculate rational per-copy stack expiries, capstone AS, crit damage amp before the current packet, HP/shield absorption and threshold grants, outgoing HP loss. 9 loadouts ×11 packets=99 checkpoint assertions (multiple facts per checkpoint); 5 invalid/unsupported scope checks. Uses fixed surviving targets and no autonomous scheduling of incoming attacks, zero passive rider, true damage, no shield expiry/decay, no lethal transitions. Actual RPG gameplay proc conditions need separate evidence. At t=.5 first attack, t=1 damage_received fills two-stack cap, AS1.2/copy, then crit packets at1.5/2/2.5/3.5 show cap and exact expiry. Incoming 100 then350 reaches 450/900 at t4, shield180/copy; subsequent damage absorbs shield without regrant. These are planned expected results until actual CI output verified. No item or live catalog promotion.
 
-CI [run #27](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49750573169) pending. Record completed outcome only after actual logs. PR4 draft/main unmerged. Global optimum/product release blocked.
+CI [run #27](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49750573169) job 153260709915 completed/success. Raw log 297998 chars. 신규 99 packet checkpoints +5 guards=104 PASS, 기존 9988 회귀 PASS, 합계10092 실행(반복 포함). PR4 draft/main unmerged. Global optimum/product release blocked.
 
 ## Unresolved
 
 Event probes are controlled packet sequences, not scheduled fights. Full timing integration, packet pre-admission/dedup including multihit, shield-only vs HP loss trigger selection, timed shield ownership, maxHP/CC immunity capstone, HP conditions and refresh/overflow policy, finite death/retarget and current build/rights verification remain. Actual 19.2 independent vs correlated crit not proven. Existing 36 candidate inventory/7 historical parity/live verified0 unchanged. 
+
+## 실제 결과
+
+9개 합성 loadout의 11개 native packet checkpoint 및 5 guards 전부 성공. 최종 t=6 기준 baseline HP300/공격 피해700/AS1.0; permanent attack+damage capstone 1/2 copy AS1.2/1.4, stack2/copy; crit timed 1/2 copy outgoing735/770, 종료 시 amp0; persistent threshold shield 1/2 copy HP450, 잔여 shield30/210. mixed stack+crit+shield 및 역순 모두 outgoing735, HP450, shield30, AS1.2. These are controlled packet outcomes, not autonomous combat DPS. 기존 historical parity7/live verified0 유지.
