@@ -28,6 +28,9 @@
 - [core-engine-audit-04](../research/2026-12-16-core-engine-audit-04.md) (커밋 02c7087ce3ba06d8ea859ec53702636e09d5e2b6): Carson set19 고정 SHA의 19.1 계열 JSON 4개 직접 파싱. 실제 export 88 champions/45 traits/91 items/31 augments, meta counts와 다름, 최신 19.2 데이터 아님. 공식 19.2 노트의 4개 필드 앵커(Ziggs/Ashe/Graves/Aphelios) 대조: 16/16 이전 값. 자체 [patch_anchor_audit.py](../research/experiments/patch_anchor_audit.py) 및 최소 사실 관측 JSON, [Actions 실행](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49698730823) success, unit test 5건 통과 및 역사적 4개 스냅샷 이전값 검출. 부분 일치로 최신/출시 승인하지 않음.
 - 새 유력 프로젝트 Prismatic Playbook(CaoNhatLinh/tft-prismatic-guide, pinned 9d008493889941f871c2144fc655f8dc7e360fba): Tactics.tools 19.1 기반 보정과 19.2 published 상태 분리, DataTFT 팁/상호작용, patch-data 구조 조사. 신규 후보 HexKey(19.2 표시), Tactics.tools 상세 페이지, DataTFT simulator, TFT Flex. 실제 최신 수치 및 권리 미검증. MetaTFT/LoLChess 접근 문제 계속. 운영자 연락 경로는 확인, 연락하지 않음.
 
+- [core-engine-audit-05](../research/2026-12-16-core-engine-audit-05.md) (커밋 595103d0159561e268d25756b0cffaa8b88e431d): 엔진 독립 loadout_search, 확장 harness v2, coverage_guard 구현. Actions [#4](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49700178593) success 및 [#6](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49716627861) 두 job success 로그 확인. 0/1/2/3슬롯 1/8/35/112 합법 조합, 고정 제약 210건, 순열 812건(1 seed) 차이 없음, 각 run 1750회 PASS, 자체 loadout 5 + coverage 5 unit tests PASS. upstream 83 PASS 재확인. historical fixture 8종 중 미등록 effect ID 3종, 합법 3슬롯 77/112에 포함. 이는 과거 fixture ID와 registry 불일치이며 실제 현행 구현 부재와 동일하지 않다. 순위 확정 차단(0~3슬롯 모두 false), 진단 실행은 가능. 실제 게임 정확도/최적 조합 검증 아님.
+- 세트19 공식 AD/AP 증폭 변경 및 Carson의 역사적 파라미터 확인; item export Craftable 27 중 tactician 3 포함, 전체 일반 아이템 미포괄. Prismatic Playbook main 8bc2f5b04033b4bd3024a4ced2a6147567dfd385 재조회: 최신 커밋에도 champion 19.1c 및 item 원천 build PBE 표기. 현행 데이터 확보/권리/빌드 검증 미완료.
+
 ## 확정 및 후보
 
 - 사용자 결정: Public 저장소. SHA-1 설정 권장 안내, 저장소 해시 방식 자체는 별도 검증하지 않았다.
@@ -45,9 +48,9 @@
 
 ## 다음 작업
 
-1. #2 DATA-01/02: HexKey/Tactics.tools/MetaTFT 등의 정상적인 상세 데이터 제공 및 이용 권리, 19.2 실제 빌드 및 필드별 앵커 확인. 최신 전체 자료가 막혀도 대표 챔피언 최소 검증 데이터(스탯/스킬/타이밍/일반 아이템 효과)부터 확보. 공식 노트의 변경 의도만으로 전체 최신 스냅샷이라고 부르지 않는다. 사용자 제공 정상 브라우저 저장 또는 운영자 허용 경로를 대안으로 유지.
-2. #1 RES-01: 검증된 tft_rl adapter 확장(0~3슬롯·고정 아이템·장착 순서·피해 귀속), 후보/시드별 성능 및 검증. 세트별 결합부 최소화. 데이터가 없는 부분은 합성 시험으로만 명시.
-3. RES-02/#3 RULE-01/02: DataTFT, Carson, Prismatic Playbook의 상호작용 가설을 실제 게임/공식 근거 및 독립 테스트와 연결. Lulu의 on-hit 적용과 Kayle 타이밍은 값뿐 아니라 동작 검증 대상.
-4. ADR-01: 검증된 데이터·규칙·재사용·정확도·성능 근거를 토대로 제품 엔진 및 스택 결정. 전체 데이터 확보가 아니라 검증된 대표 범위로 첫 수직 슬라이스를 시작. 기존 성과 최대 활용.
+1. #2 DATA-01/02: 대표 챔피언 및 아이템별 필요한 필드/단위/출처/빌드/상호작용 증거표를 먼저 작성하고 실제 최신 데이터 확보. 정상 브라우저 저장 및 정식 제공 경로를 활용. 전체 자료가 없으면 검증된 최소 범위 연구로 제한.
+2. #1 RES-01: registry와 세트별 효과 분리, AD/AP 증폭·마나 지급·치명타·중첩 계층 독립 합성 검증 및 기존 코드 재사용 실험. 현재 fixture 미등록 ID를 단순 alias로 숨기지 않는다. coverage guard와 loadout search를 묶은 제한 연구 API.
+3. #3 RULE-01/02, RES-02: 실제 전투 타이밍·효과·상호작용 검증과 동일 빌드 외부 계산기 비교. 진단 결과를 실제 최적 조합이라 표시 금지.
+4. ADR-01: 실증 근거를 기반으로 대표 범위 엔진 및 스택 결정. G0~G6 전체 미통과. 기존 성과 최대 활용.
 
 계획만 늘리지 않고 구체적 검증 증거/코드/테스트를 남긴다.
