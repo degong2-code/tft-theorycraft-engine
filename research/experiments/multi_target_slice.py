@@ -16,6 +16,8 @@ from engine.items import ItemRegistry,ItemError
 from historical_item_slice import HistoricalClock,catalog,oracle
 from champion_timing_reference import historical
 from loadout_search import loadouts,compare
+from coverage_guard import Assessment
+from research_optimizer import research_search
 
 # Historical 2-star coefficient: 105 magic damage at 100 AP.
 SPLASH_AT_100_AP=F(105)
@@ -115,10 +117,10 @@ def verify(data,s,ids,specs=DEFAULT,mode="adjacent",explicit=()):
         result={"ids":ids,"seconds":duration,"mode":mode,"target_count":len(targets),
             "splash_targets":len(select),"cast_starts":sum(k=="cast_start" for _,k,_,_ in expected),
             "cast_hits":sum(k=="cast_hit" for _,k,_,_ in expected),
-            "primary_damage":round(amounts[0],6),"splash_damage":round(sum(amounts[1:]),6),
-            "total_damage":round(total,6),"primary_dps":round(amounts[0]/duration,6),
-            "total_dps":round(total/duration,6),
-            "targets":[{"slot":slot,"armor":armor,"mr":mr,"damage":round(d,6)}
+            "primary_damage":amounts[0],"splash_damage":sum(amounts[1:]),
+            "total_damage":total,"primary_dps":amounts[0]/duration,
+            "splash_dps":sum(amounts[1:])/duration,"total_dps":total/duration,
+            "targets":[{"slot":slot,"armor":armor,"mr":mr,"damage":d,"dps":d/duration}
                 for (slot,armor,mr),d in zip(specs,amounts)]}
         assert isclose(result["primary_damage"]+result["splash_damage"],result["total_damage"],abs_tol=.000002)
         return result
@@ -143,7 +145,7 @@ def main(path):
         ("at_impact",replace(s,duration=F(47,7)+s.cast_effect_delay),board,"adjacent",()),
     ]:
         cases.append({"name":name,**verify(data,sc,(),specs,mode,explicit)})
-    assert [r["total_damage"] for r in cases]==[732.,942.,837.,732.,488.5,355.,800.]
+    assert all(isclose(r["total_damage"],d,abs_tol=1e-6) for r,d in zip(cases,[732.,942.,837.,732.,488.5,355.,800.]))
     assert cases[1]["targets"][-1]["damage"]==0
     assert cases[1]["primary_damage"]==cases[0]["primary_damage"]
     rejected=0
@@ -174,6 +176,13 @@ def main(path):
             "total_best":total,"selected":selected,
             "primary_comparison":compare(primary["primary_dps"],selected["primary_dps"]),
             "total_comparison":compare(total["total_dps"],selected["total_dps"])})
+    calls=[]
+    for objective in ("primary_dps","total_dps"):
+        blocked=research_search(tuple(defs),3,(),legal,
+            {i:Assessment("HANDLER_PRESENT","historical hypothesis") for i in defs},
+            Assessment("UNVERIFIED","historical multi-target model"),(11,),
+            lambda *a:calls.append(a),("shojin",),verified_build=False,complete_catalog=False)
+        assert blocked["status"]=="BLOCKED_EVIDENCE" and not calls
     print(json.dumps({"cases":len(cases)+22,"boundary_cases":cases,"rankings":rankings,
         "invalid_scenarios_rejected":rejected,"scope":"historical_hypothesis_multi_target_only",
         "global_search_blocked":True,"product_release_allowed":False,"status":"PASS"},sort_keys=True))
