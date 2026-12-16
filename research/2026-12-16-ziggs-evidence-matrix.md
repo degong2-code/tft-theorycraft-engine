@@ -1,0 +1,52 @@
+# 직스 최초 수직 슬라이스 — 필드별 증거 및 검증 계획
+
+2026-12-16 KST. 표의 값은 출시용 데이터가 아니라 연구 관측값. 한국 라이브 19.2 빌드와 실제 동작을 확인하지 못했다. 범위는 일반 TFT, 1~3성, 한 공격자/고정 더미, 특성·증강·아군 버프 없는 명시적 가상 시나리오. 4성 및 광역/다중 대상은 별도. 이 범위로 전체 세트 지원 또는 실제 최적 3신기 주장 금지.
+
+## 원천
+
+- C1: Carson pinned https://github.com/carsonhu/tftsimulator/blob/f04d3276e695eebd4fe7f57f826f0dc1402fb978/builds/rls-19.1.0.6110175.Set19.Shipping.live.json ; blob 013c3d134eb6b6c71a90958c893c56211c4ba634. 19.1c, 직접 조회/파싱. 권리 미확인, 원본 미복제.
+- R1: https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/ ; published 2026-12-15 19 UTC, 검색 색인 확인/직접 전체 본문 접근 실패. LoLChess 공개 패치 색인 https://lolchess.gg/guide/patch-notes/7?hl=en 및 https://tftanalytics.com/en/patch-notes/teamfight-tactics-patch-19-2 에서 직스 변경값 교차 확인. 공통 Riot 원천, 독립 관측 아님.
+- N1: https://tft.ninja/sets/19/units/ziggs ; 검색 색인 19.1.0.6056524 (Dec 1), Dec 8 갱신.
+- F1: https://tftflow.com/champions/set19/ziggs ; 검색 색인 19.1c, experimental timing.
+- A1: https://tftanalytics.com/en/champions/ziggs ; 검색 색인 19.1 Dec 6.
+- D1: https://tftcodex.com/champions/ziggs.html ; 검색 색인 활성 스킬 수치, 원천 버전 미확인.
+- H1: https://hexkey.app/database ; 검색 색인 19.2 표시. 개별 직스 페이지는 별도 이전 크롤링 시점, 실제 19.2 원시 필드 미확인.
+- U1: https://developer.riotgames.com/docs/tft ; 검색 색인 Unreal pipeline 개편, 직접 open은 구문서 캐시. 현행 data 접근 제약 및 등록/게임 중 동적 추천 제한을 고려. 제품 정책 승인 미완료.
+
+## 필드 증거표
+
+| 필드 / 단위 | 관측 또는 변경 목표 | 원천 | 상태 |
+|---|---|---|---|
+| 챔피언 ID | DA_Ziggs19 | C1 | 역사적 ID, 공식 카탈로그 매핑 미완 |
+| HP 1/2/3성 | 500/900/1620 | C1; N1 1성 500 | 역사적 |
+| AD 1/2/3성 | 10/15/22.5 | C1; N1 1성 10 | 역사적 |
+| AS 공격/초 | 0.7 | C1/N1/A1 | 역사적 |
+| Armor/MR | 25/25 | C1/N1 | 역사적 |
+| range hex | 4 | C1 | 역사적 |
+| Mana start/max | max 50, start 0 (A1) | C1/A1 | 역사적, C1 start 필드 미존재를 0으로 추론하지 않음 |
+| role | MagicMarksman | C1/N1 | 역사적; 정확한 자원 규칙 UNKNOWN |
+| traits | Hyperpop, Arcanist, Swiftstriker | C1 | 역사적; 비활성 가상 모델에 한정 |
+| passive bonus magic at 100 AP | 37/56/84 -> 33/50/75 | C1/R1 | 공개 변경 목표, live 미검증 |
+| active primary magic at 100 AP | 155/235/355 | C1/A1/D1 | 역사적/버전 미확인 |
+| active adjacent magic at 100 AP | 70/105/160 | C1/A1/D1 | 역사적/버전 미확인, 초기 제외 |
+| attack launch / animation seconds | 0.4 / 1.001 | C1 | 역사적 메타, 공속 적용/발사 경계 미검증 |
+| projectile speed | 1500 in source units | C1 | 역사적, 거리 환산/실제 hit 미검증 |
+| cast base duration | 0.8s | C1/F1 | 역사적; F1 0.8→0.4 AS 의존 보고 |
+| mana lock duration | 0.8 C1 / 0.78 F1 | C1/F1 | CONFLICT 또는 측정 정의 차이, 자동 평균 금지 |
+| cast lockout | 0.8333s | C1 | 역사적, 실제 상태 전이 미검증 |
+| role mana gain per hit/regen | UNKNOWN | — | blocker |
+| base AP / crit / mitigation / caps | UNKNOWN in verified 19.2 scope | — | blocker |
+| passive damage crit eligibility / on-hit coefficient | UNKNOWN | — | blocker |
+| cast hit timing / projectile travel | UNKNOWN in target mode | — | blocker |
+| full item catalog and legality | UNKNOWN | — | blocker |
+
+위 자료는 서로 같은 게임 파일 계보일 수 있음. 일치 건수를 독립 관측 수로 세지 않는다. 구버전의 스탯에 패치 변경 목표만 덮어쓴 값을 19.2 확인값이라고 표시하지 않는다.
+
+## 최초 실험 순서
+
+1. 정상 접근 가능 원문에서 최신 빌드/앵커 및 역할 마나 규칙 확보. 필요한 경우 정상 브라우저에서 저장한 자료를 사용자에게 요청. 원본 이용 허용 범위 확인.
+2. 고정 단일 대상의 무장착 타임라인: 공격 시작/발사/적중/마나 변동/시전/시전 적중의 시간 및 누적 피해를 같은 거리, 성급, 전투 시간에서 대조. AS를 바꾼 두 조건 및 전투 종료 직전 적중 경계.
+3. 실제 단일 아이템의 AD/AP/공속/마나 등 검증된 효과를 연결. 중복 아이템 연산 채널·치명타·마나 잠금은 별도 검증. 정규화 단위 및 필드별 provenance 유지.
+4. 조건 및 효과 증거가 불완전하면 연구용 synthetic 또는 명시적 historical 모드만. 제품 순위 차단. 모든 일반 완성 아이템을 확보하지 않은 제한 범위는 전체 3신기가 아니다.
+
+현재 prototype에서 사용한 synthetic AD modifier 값은 실제 아이템 수치가 아니다. 이 문서는 데이터 요구사항 및 관측값만 기록한다.
