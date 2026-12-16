@@ -74,7 +74,7 @@ class Unified:
 
     def schedule(self,t,kind,payload=None):
         assert t>=self.now
-        heappush(self.queue,(t,{"expire":0,"pulse":1}.get(kind,2),next(self.sequence),kind,payload))
+        heappush(self.queue,(t,{"expire":0,"pulse":1,"regen":1}.get(kind,2),next(self.sequence),kind,payload))
 
     def note(self,k,d=0,r=None):
         self.trace.append((self.now,k,q(d),r))
@@ -109,6 +109,11 @@ class Unified:
                 continue
             if kind=="pulse":
                 self.sim._fire_item_triggers(self.actor,effects.EffectTrigger.PERIODIC)
+            elif kind=="regen":
+                amount=self.actor.derived_stats().mana_regen/4
+                gained=self.sim.grant_mana(self.actor,amount,reason="research_regen")
+                if amount:
+                    self.note("regen_gain" if gained else "regen_blocked",r=q(self.actor.current_mana))
             elif kind=="decide":
                 if self.ready():
                     assert self.sim._try_cast(self.actor,self.target)
