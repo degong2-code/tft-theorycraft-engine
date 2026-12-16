@@ -42,6 +42,8 @@
 
 - [core-engine-audit-09](../research/2026-12-16-core-engine-audit-09.md): 작업 브랜치 work/timing-adapter-20261216, 구현 commit df0b2c40ff50342e549dfc3e059661e1957cc441. [explicit_clock_adapter.py](../research/experiments/explicit_clock_adapter.py), [Actions 49720241965](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49720241965) job success/로그 확인. 기존 reference 7 tests 및 14개 adapter 시나리오 PASS. 독립 Fraction 이벤트 큐 + 실제 MIT stat/land_attack/cast/resource/damage hook, 기준 모델 공통 timestamped multiset 및 실제 engine log/HP 대조. 10/20/30초 73.2/73.2/70.833 DPS, 최초 시전 6.7143s, 착탄 경계 355→590 피해. 모두 역사적 가설, 실제 게임 검증 아님. launch/spawn trace만, dynamic AS/periodic/status expiry/overlap/crit/이동/죽음/실제 아이템 미구현. 전체 tick loop 대체 아님. main은 이전 기준, 작업 브랜치에서 검토.
 
+- [core-engine-audit-10](../research/2026-12-16-core-engine-audit-10.md): Draft PR #4 작업 브랜치 구현 commit ce38afb9eb57faf1e1caf1b238f76173ab4ef845, [dynamic_clock_slice.py](../research/experiments/dynamic_clock_slice.py), [Actions #2](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49720703522) completed/success 및 로그 확인. 기준 7 + 기존 adapter 14 재통과, 신규 dynamic 8 시나리오 PASS. 실제 MIT ItemDef/PERIODIC/native stat/status expiry/on-hit hook 연결, 정확한 deadline 및 만료→pulse→action 순서, 공격 시작 AS/발사 AD/적중 AP 가설 검증. 합성 4초 무장착 140 DPS, 1장 중첩 pulse 220 DPS, 2장 별도 pulse 230 DPS(조건 다름). 만료와 동시 적중 시 150+40=190, 직전 종료 0. 고정·동적 clock은 별도 연구 코드, 동적 cast/mana 통합·실제 아이템/현행 검증 미완. main 미병합.
+
 ## 확정 및 후보
 
 - 사용자 결정: Public 저장소. SHA-1 설정 권장 안내, 저장소 해시 방식 자체는 별도 검증하지 않았다.
@@ -55,12 +57,11 @@
 - 기존 Teamfight Simulator 조회 최신 커밋은 2024-03-16, README는 6.5 기준. package.json에 ISC 표기 있으나 LICENSE 및 LICENSE.md 미조회. 실제 코드/의존 권리/실행 감사 미완료. 직접 재사용 보류.
 - TFTraits 공개 모델의 타이밍 설명 및 일부 수치 확인, 실제 동일 조건 실행/게임 일치 미검증. Fight Lab WASM/자료 권리·버전 미확인. tft_rl MIT의 83개 전투 테스트 반복 통과, 자체 전수 탐색 및 native reducer/실제 dynamic item/ability hook 통합 실증. 전체 제품 엔진 채택/Set19 이전/브라우저 성능 미결정.
 - 전투 수식·타이밍·효과·상호작용 및 관측 미검증.
-- G0~G6 제품 전체 미통과. G0/G1 일부 카탈로그·패치 감시·역사적 메커니즘 근거. audit 01~08 참조. 신규 독립 timing 7 unit tests 및 upstream 8회 비교 실행 PASS; 실제 타이밍 일치는 오히려 미해결로 확인. 실제 게임 정확도 및 제품 검증 없음.
+- G0~G6 제품 전체 미통과. G0/G1 일부 카탈로그·패치 감시·역사적 근거. audit 01~10 참조. 최근 기존 기준 7 unit tests + adapter 14 시나리오 재통과, dynamic 8 시나리오 PASS. 실제 게임 정확도 및 제품 검증 없음.
 
 ## 다음 작업
 
-1. 작업 브랜치의 adapter 검토 및 회귀 유지. clock에서 동적 능력치/공속 변경, launch/hit snapshot 및 상태 만료/주기 효과의 수명 계약 검증. 기존 MIT 모듈 재사용, private seam 경계 명시.
-2. 직스 실제 데이터/빌드/타이밍/아이템 근거 확보 및 관측 검증. 역사적 가설과 19.2 delta-only 분리. 동일 검색 색인 반복을 검증으로 간주하지 않음.
-3. 제한 범위 아이템 효과를 연결하고 검증된 전수 탐색 및 coverage guard 사용. 실제 전역 최적 및 출시 차단 유지.
+1. PR #4에서 fixed/dynamic clock 공통 이벤트 계약 및 scheduler로 통합. 동적 AS/AD/AP, 마나/시전, 공격 발사·적중, 상태 만료·주기 효과를 한 제한 모델에서 연결 및 회귀. AS 변경 중 진행률/스냅샷/동시 이벤트는 가설을 명시.
+2. 직스 실제 데이터/빌드/타이밍/아이템 근거 및 관측 검증. 동일 검색 색인 반복을 검증으로 간주하지 않음. 필요 시 사용자 제공 정상 브라우저 원문/관측. historical과 19.2 delta-only 및 synthetic 분리.
+3. 제한 범위 아이템의 조합 탐색과 DPS 비교 통합, 실제 전체 후보/효과/확률 검증 없이는 전역 최적/출시 차단. 반복 합성 연구에만 머무르지 않고 대표 모델의 실제 근거를 우선 좁힌다.
 4. 정확도·성능·권리 및 스택 ADR 결정. 작업 브랜치/PR과 main 구별.
-
