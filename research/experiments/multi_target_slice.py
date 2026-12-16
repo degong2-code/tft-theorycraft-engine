@@ -43,9 +43,9 @@ def target_selection(specs,mode,explicit=()):
 
 
 class SplashClock(HistoricalClock):
-    def __init__(self,data,s,ids,specs,mode,explicit=(),*,definitions=None):
+    def __init__(self,data,s,ids,specs,mode,explicit=(),*,definitions=None,**build_options):
         selected=target_selection(specs,mode,explicit)
-        super().__init__(data,s,ids,target_specs=specs,definitions=definitions)
+        super().__init__(data,s,ids,target_specs=specs,definitions=definitions,**build_options)
         self.targets=tuple(self.sim.teams[1])
         assert self.targets[0] is self.target
         self.secondaries=tuple(u for u,(slot,_,_) in zip(self.targets[1:],specs[1:])

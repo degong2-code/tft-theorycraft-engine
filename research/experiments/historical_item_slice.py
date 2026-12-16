@@ -64,13 +64,14 @@ def shojin(ctx):
     ctx.sim.grant_mana(ctx.source,5,reason="research_shojin")
 
 class HistoricalClock(Unified):
-    def __init__(self,data,s,ids,*,target_specs=(((0,3),0.,0.),), definitions=None):
+    def __init__(self,data,s,ids,*,target_specs=(((0,3),0.,0.),), definitions=None, target_max_health=None, **build_options):
         self.s=s
         self.now=self.locked_until=F(0)
         self.queue,self.sequence,self.owned=[],count(),[]
         self.trace=[]
         defs=catalog() if definitions is None else definitions
-        b=build(data,s,F(0),equipped=tuple(defs[i] for i in ids),ability_id=ABILITY,target_specs=target_specs)
+        b=build(data,s,F(0),equipped=tuple(defs[i] for i in ids),ability_id=ABILITY,target_specs=target_specs,
+                target_max_health=target_max_health,**build_options)
         self.sim,self.actor,self.target=b.sim,b.actor,b.target
         self.sim.research_clock=self
         # Constructor already dispatched combat-start hooks, exactly once per copy.
