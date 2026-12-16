@@ -1,0 +1,25 @@
+name: Research contracts
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/research-contracts.yml'
+      - 'research/experiments/effect_contracts.py'
+      - 'research/experiments/research_optimizer.py'
+      - 'research/experiments/loadout_search.py'
+      - 'research/experiments/coverage_guard.py'
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 research/experiments/effect_contracts.py -v
+      - run: python3 research/experiments/research_optimizer.py -v
+      - run: python3 research/experiments/loadout_search.py -v
+      - run: python3 research/experiments/coverage_guard.py -v
