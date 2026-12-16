@@ -6,8 +6,8 @@ from statistics import mean
 import unittest
 
 
-def loadouts(catalog, slots, fixed, legal, *, ordered=False):
-    """Exact slots; fixed is a multiset, not fixed positions. Legal returns bool."""
+def loadouts(catalog, slots, fixed, legal, *, ordered=False, slot_cost=None):
+    """Exact occupied slots; fixed is a multiset, not fixed positions. Legal returns bool."""
     catalog, fixed = tuple(sorted(catalog)), tuple(fixed)
     if len(set(catalog)) != len(catalog) or any(not isinstance(i, str) or not i for i in catalog):
         raise ValueError("catalog must contain unique nonempty string IDs")
@@ -16,8 +16,15 @@ def loadouts(catalog, slots, fixed, legal, *, ordered=False):
     if any(i not in catalog for i in fixed):
         raise ValueError("unknown fixed item")
     required = Counter(fixed)
-    candidates = product(catalog, repeat=slots) if ordered else combinations_with_replacement(catalog, slots)
-    return tuple(ids for ids in candidates if not (required - Counter(ids)) and legal(ids))
+    costs={i:1 if slot_cost is None else slot_cost(i) for i in catalog}
+    if any(type(v) is not int or not 1<=v<=3 for v in costs.values()):
+        raise ValueError("invalid occupied slot cost")
+    if sum(costs[i] for i in fixed)>slots:
+        raise ValueError("fixed loadout exceeds occupied slots")
+    lengths=(slots,) if all(v==1 for v in costs.values()) else range(slots+1)
+    return tuple(ids for k in lengths
+        for ids in (product(catalog,repeat=k) if ordered else combinations_with_replacement(catalog,k))
+        if sum(costs[i] for i in ids)==slots and not (required-Counter(ids)) and legal(ids))
 
 
 def rank(candidates, seeds, evaluate):
@@ -56,6 +63,19 @@ class ContractTests(unittest.TestCase):
 
     def test_ordered(self):
         self.assertEqual(len(loadouts(("a","b"), 3, ("a","b"), self.legal, ordered=True)), 6)
+
+    def test_variable_occupied_slots(self):
+        cost=lambda i:3 if i=="special" else 1
+        pool=("a","b","special")
+        self.assertEqual(set(loadouts(pool,3,(),lambda _:True,slot_cost=cost)),
+                         {("a","a","a"),("a","a","b"),("a","b","b"),("b","b","b"),("special",)})
+        self.assertEqual(loadouts(pool,3,("special",),lambda _:True,slot_cost=cost),(("special",),))
+        self.assertEqual(len(loadouts(pool,3,(),lambda _:True,ordered=True,slot_cost=cost)),9)
+        with self.assertRaises(ValueError):
+            loadouts(pool,2,("special",),lambda _:True,slot_cost=cost)
+        for bad in (0,4,True,1.5):
+            with self.assertRaises(ValueError):
+                loadouts(pool,3,(),lambda _:True,slot_cost=lambda _:bad)
 
     def test_synergy_not_pruned(self):
         candidates = loadouts(("a","b","c"), 3, (), self.legal)

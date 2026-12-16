@@ -69,10 +69,12 @@ def main():
     priorities=sorted(uncovered,key=lambda req:(-len(uncovered[req]),req))
     # Illustrative shape check; not certified in-game legality. Thief's Gloves
     # uses all slots, but actual random roll policy is unresolved.
+    def cost(i):
+        return items[i]["slot_cost"]
     def legal(ids):
-        return sum(items[i]["slot_cost"] for i in ids)<=3
+        return sum(cost(i) for i in ids)<=3
     ordinary=tuple(sorted(items))
-    candidates=tuple(ids for k in range(4) for ids in loadouts(ordinary,k,(),legal))
+    candidates=tuple(ids for k in range(4) for ids in loadouts(ordinary,k,(),legal,slot_cost=cost))
     by_slots=Counter(sum(items[i]["slot_cost"] for i in ids) for ids in candidates)
     assert by_slots=={0:1,1:35,2:630,3:7771}
     calls=[]
@@ -81,9 +83,14 @@ def main():
         raise AssertionError("unverified whole-pool evaluation")
     result=research_search(ordinary,3,(),legal,assessments,
         Assessment("UNVERIFIED","19.2 live/build/profile missing"),(1,),evaluate,
-        ("DA_RedBuff",),verified_build=False,complete_catalog=False,at_most=True)
+        ("DA_RedBuff",),verified_build=False,complete_catalog=False,at_most=True,slot_cost=cost)
     assert result["status"]=="BLOCKED_EVIDENCE" and not calls
     assert result["search_coverage"]["candidates"]==8437
+    exact=research_search(ordinary,3,(),legal,assessments,Assessment("UNVERIFIED","19.2"),
+        (1,),evaluate,("DA_ThiefsGloves",),slot_cost=cost)
+    assert exact["status"]=="BLOCKED_EVIDENCE" and not calls
+    assert exact["search_coverage"]["candidates"]==7771
+    assert ("DA_ThiefsGloves",) in loadouts(ordinary,3,(),legal,slot_cost=cost)
     # Inject catalog defects and prove validator fails closed.
     import tempfile,copy
     defects=[]
@@ -100,7 +107,7 @@ def main():
                 pass
             else:
                 raise AssertionError("bad inventory accepted")
-    print(json.dumps({"cases":7,"status":"PASS","catalog_candidates":len(items),
+    print(json.dumps({"cases":8,"status":"PASS","catalog_candidates":len(items),
         "historical_source_present":len(hist),"historical_missing_ids":sorted(missing),
         "registered_upstream_hooks":sum(hooks.values()),"missing_upstream_hooks":sorted(i for i,v in hooks.items() if not v),
         "historical_parity":len(parity),"live_verified":0,"distinct_requirements":len(owners),

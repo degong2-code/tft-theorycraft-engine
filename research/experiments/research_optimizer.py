@@ -5,7 +5,7 @@ import unittest
 
 
 def research_search(catalog, slots, fixed, legal, assessments, scenario, seeds, evaluate,
-                    selected, *, ordered=False, verified_build=False, complete_catalog=False, at_most=False):
+                    selected, *, ordered=False, verified_build=False, complete_catalog=False, at_most=False, slot_cost=None):
     """All legal candidates generated internally; incomplete inputs block evaluation.
 
     Even with all evidence flags true, a finite sample ranking is not a proof of
@@ -14,10 +14,12 @@ def research_search(catalog, slots, fixed, legal, assessments, scenario, seeds, 
     catalog, fixed, selected = tuple(catalog), tuple(fixed), tuple(selected)
     if type(at_most) is not bool:
         raise ValueError('at_most must be boolean')
-    candidates = loadouts(catalog, slots, fixed, legal, ordered=ordered)
+    candidates = loadouts(catalog, slots, fixed, legal, ordered=ordered,slot_cost=slot_cost)
+    cost=(lambda i:1) if slot_cost is None else slot_cost
     if at_most:
-        candidates = tuple(ids for k in range(len(fixed), slots) for ids in loadouts(catalog,k,fixed,legal,ordered=ordered)) + candidates
-    if len(selected) > 3 or any(i not in catalog for i in selected) or not legal(selected):
+        candidates = tuple(ids for k in range(sum(cost(i) for i in fixed), slots)
+            for ids in loadouts(catalog,k,fixed,legal,ordered=ordered,slot_cost=slot_cost)) + candidates
+    if len(selected) > 3 or any(i not in catalog for i in selected) or sum(cost(i) for i in selected)>3 or not legal(selected):
         raise ValueError("invalid comparison loadout")
     if not ordered:
         selected = tuple(sorted(selected))
@@ -101,6 +103,17 @@ class Tests(unittest.TestCase):
     def test_at_most_fixed(self):
         r,_=self.run_case(at_most=True,fixed=("a","a"))
         self.assertEqual({row[0] for row in r["ranking"]},{("a","a"),("a","a","a"),("a","a","b")})
+
+    def test_special_item_exact_and_fixed(self):
+        cost=lambda i:3 if i=="b" else 1
+        exact,_=self.run_case(slot_cost=cost)
+        self.assertEqual({row[0] for row in exact["ranking"]},{("a","a","a"),("b",)})
+        atmost,_=self.run_case(slot_cost=cost,at_most=True)
+        self.assertEqual({row[0] for row in atmost["ranking"]},{(),("a",),("a","a"),("a","a","a"),("b",)})
+        fixed,_=self.run_case(slot_cost=cost,at_most=True,fixed=("b",))
+        self.assertEqual([row[0] for row in fixed["ranking"]],[("b",)])
+        with self.assertRaises(ValueError):
+            self.run_case(slot_cost=cost,selected=("a","b"))
 
     def test_no_candidates(self):
         r,calls = self.run_case(legal=lambda ids: not ids, selected=())

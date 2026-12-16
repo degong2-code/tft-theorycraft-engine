@@ -283,7 +283,8 @@
       "requirements": [
         "static_stats",
         "hp_conditional_stats",
-        "omnivamp"
+        "omnivamp",
+        "critical_random"
       ],
       "historical_19_1c": "record_present",
       "upstream_set18": {
@@ -322,7 +323,8 @@
       "requirements": [
         "static_stats",
         "precision",
-        "crit_damage"
+        "crit_damage",
+        "critical_random"
       ],
       "historical_19_1c": "record_present",
       "upstream_set18": {
@@ -361,7 +363,8 @@
       "requirements": [
         "static_stats",
         "precision",
-        "crit_damage"
+        "crit_damage",
+        "critical_random"
       ],
       "historical_19_1c": "record_present",
       "upstream_set18": {
@@ -398,7 +401,8 @@
       ],
       "requirements": [
         "static_stats",
-        "armor_shred"
+        "armor_shred",
+        "critical_random"
       ],
       "historical_19_1c": "record_present",
       "upstream_set18": {
@@ -474,7 +478,8 @@
       "requirements": [
         "static_stats",
         "periodic_stat",
-        "timed_immunity"
+        "timed_immunity",
+        "critical_random"
       ],
       "historical_19_1c": "record_present",
       "upstream_set18": {
@@ -566,7 +571,8 @@
       "requirements": [
         "static_stats",
         "hp_conditional_stats",
-        "incoming_damage_modifier"
+        "incoming_damage_modifier",
+        "critical_random"
       ],
       "historical_19_1c": "record_missing",
       "upstream_set18": {
@@ -645,7 +651,8 @@
       "requirements": [
         "static_stats",
         "random_item_grant",
-        "slot_reservation"
+        "slot_reservation",
+        "critical_random"
       ],
       "historical_19_1c": "record_missing",
       "upstream_set18": {
