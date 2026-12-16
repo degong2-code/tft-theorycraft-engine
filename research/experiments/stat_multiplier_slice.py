@@ -37,14 +37,16 @@ DEFS={k:compile_item(v) for k,v in ROWS.items()}
 
 def f(x):return F(str(x))
 
-def oracle(s,ids):
+def oracle(s,ids,*,rows_by_id=ROWS,actor_role=None):
     # Independent rational calculation: flat stats, sum of factor increments
     # in the same group, then product of compound factors.
-    rows=[ROWS[k] for k in ids]
+    rows=[rows_by_id[k] for k in ids]
     rules=[r for x in rows for r in x["rules"]]
-    def stat(k):return sum((f(x["stats"].get(k,0)) for x in rows),F(0))
+    conditional=[r["matching"] if actor_role in r["roles"] else r["otherwise"] for r in rules if r["kind"]=="role_stats"]
+    def stat(k):return sum((f(x["stats"].get(k,0)) for x in rows),F(0))+sum(f(x.get(k,0)) for x in conditional)
     def factor(k):
         a=[f(r["factor"]) for r in rules if r["kind"]=="start_stat_multiplier" and r["stat"]==k and r["stacking"]=="additive"]
+        if k=="ability_power":a.extend(f(r["factor"]) for r in rules if r["kind"]=="start_ap_multiplier")
         b=[f(r["factor"]) for r in rules if r["kind"]=="start_stat_multiplier" and r["stat"]==k and r["stacking"]=="compound"]
         return (1+sum(x-1 for x in a))*prod(b)
     ad=s.ad*(1+stat("attack_damage_pct"))*factor("attack_damage")
@@ -78,16 +80,18 @@ def oracle(s,ids):
             if impact>=lock:mana+=(s.mana_per_hit+bonus)*mf
             now+=s.period
     advance(s.duration)
-    return {"ad":ad,"ap":ap,"hp":hp,"mana_factor":mf,"mana":mana,"loss":loss,"events":events,"casts":casts}
+    return {"ad":ad,"ap":ap,"hp":hp,"mana_factor":mf,"mana":mana,"loss":loss,"events":events,"casts":casts,"armor":20+stat("armor"),"mr":20+stat("magic_resist")}
 
-def verify(data,s,ids):
-    expected=oracle(s,ids)
-    c=DeclarativeClock(data,s,ids,SPECS,HP,definitions=DEFS,splash_at_100=F(100))
+def verify(data,s,ids,*,rows_by_id=ROWS,definitions=DEFS,actor_role=None):
+    expected=oracle(s,ids,rows_by_id=rows_by_id,actor_role=actor_role)
+    c=DeclarativeClock(data,s,ids,SPECS,HP,definitions=definitions,splash_at_100=F(100),actor_role=actor_role)
     try:
         c.run()
         stat=c.actor.derived_stats()
         actual={"ad":stat.attack_damage,"ap":stat.ability_power,"hp":stat.max_health,
             "mana_factor":1+c.actor.mana_gain_bonus,"mana":c.actor.current_mana}
+        if actor_role is not None:
+            actual.update(armor=stat.armor,mr=stat.magic_resist)
         for k,v in actual.items():
             assert isclose(v,float(expected[k]),abs_tol=.002,rel_tol=0),(ids,k,v,expected[k])
         assert isclose(c.actor.current_hp,float(expected["hp"]),abs_tol=.002)

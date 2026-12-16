@@ -40,7 +40,7 @@ RULE_FIELDS={
     "mr_shred":{"kind","percent","duration"},
     "armor_shred":{"kind","percent","duration"},
     "burn_wound":{"kind","percent","duration","wound","label"}}
-STAT_FIELDS={"health","attack_damage_pct","ability_power","mana_regen","attack_speed_pct","damage_amp","crit_chance"}
+STAT_FIELDS={"health","attack_damage_pct","ability_power","mana_regen","attack_speed_pct","damage_amp","crit_chance","armor","magic_resist"}
 SUPPORTED_PERIODIC={"ability_power","attack_speed_pct"}
 CONDITIONAL_STATS={"attack_damage_pct","ability_power","armor","magic_resist","attack_speed_pct","damage_amp"}
 STACK_EVENTS={"attack_landed","damage_received","critical_packet"}
