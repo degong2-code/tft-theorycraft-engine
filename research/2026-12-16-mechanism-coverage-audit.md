@@ -42,6 +42,32 @@ Carson pinned build 실제 파싱: items91 (Craftable27, Component2, Radiant24, 
 
 Historical 24 후보의 다음 표현군: Deathblade/Blue Buff/Adaptive Helm(all-source stat/resource factor, initial mana, role condition), Last Whisper(armor shred), IE/JG(Precision/extra crit damage), Nashor(conditional attack mana), Kraken/Titan(attack or damage stack/cap/threshold), QSS(periodic AS + timed immunity), Giant Slayer(target-role amp), Striker(crit timed stack amp), HoJ(HP conditional stats), Bloodthirster/Sterak/Edge of Night(HP threshold shield/heal/cleanse), Gunblade(ally heal fraction). 현재 7종 외 데이터-only 지원 완료 아님; 모든 아이템 툴팁 숫자를 코드로 하나씩 베끼지 않는다.
 
-## 구현 및 검증 예정
+## 구현 및 검증
 
-402831b4acf1057e14b6ca340e46f51750d7e55d: mechanism_catalog.json + mechanism_slice.py. 7종 기존 item 효과 data rules로 재표현. 기존 native stat/stack/shred/burn/wound/mana/damage/clock primitives 재사용, 공통 dispatch 하나, strict invalid field/rule reject. champion profile JSON으로 historical 직스 및 같은 스탯/다른 cast timing, same stats/no splash 합성 반례. 신규 합성 item에 2s AP/3s AS/attack mana를 데이터로 조합. 실제 RNG 및 현행 게임은 차단. 기존 oracle의 item별 수식은 독립 회귀 비교 목적으로 남김. CI [run #21](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49746005565) 최종 결과 확인 전 PASS 주장 금지. 기존 엔진과 추가 adapter의 기능 전체에 대해 외부 구현 정확성이나 전체 테스트 통과를 주장하지 않음.
+402831b4acf1057e14b6ca340e46f51750d7e55d: mechanism_catalog.json + mechanism_slice.py. 7종 기존 item 효과 data rules로 재표현. 기존 native stat/stack/shred/burn/wound/mana/damage/clock primitives 재사용, 공통 dispatch 하나, strict invalid field/rule reject. champion profile JSON으로 historical 직스 및 같은 스탯/다른 cast timing, same stats/no splash 합성 반례. 신규 합성 item에 2s AP/3s AS/attack mana를 데이터로 조합. 실제 RNG 및 현행 게임은 차단. 기존 oracle의 item별 수식은 독립 회귀 비교 목적으로 남김. CI [run #21](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49746005565), job 153245689620 completed/success, 원본 로그 253719자 확인. 기존 엔진과 추가 adapter의 기능 전체에 대해 외부 구현 정확성이나 전체 테스트 통과를 주장하지 않음.
+
+## 실행 결과 및 해석
+
+| 검증 | 횟수/결과 |
+|---|---:|
+| 기존 7종 JSON rule migration: 120 multiset + 8 양 화상 아이템 역순, 10/30초 | 256 PASS |
+| 동일 능력치, 다른 챔피언 전투 프로필 | 3 PASS |
+| 신규 합성 item, 데이터만 등록하여 복수 rule 동작 | 1 PASS |
+| 미지원/잘못된 rule·field·interval·stat 차단 | 4 PASS |
+| 신규 합계 | 264 PASS |
+| 이전 회귀 | 8935 PASS |
+| 전체 실행 합계(중복 회귀 포함, 고유 테스트 수 아님) | 9199 PASS |
+
+256 migration cases: actual native engine 피해 로그(시각/target/source/type/HP loss), HP loss·damage_dealt·마나·AP·target burn/wound/shred 상태를 기존 rational oracle과 비교. 7종 catalog에 120 multiset 및 8 burn-order 역순 추가. 400 ordered 전수는 Audit21에서 기존 경로로 수행, 이번 migration에서 전체 400 순열을 각각 실행한 것은 아님.
+
+프로필 실험: 10초, 동일 AD15/기본 AS.7/AP100/마나0/50, 동일 장착(쇼진+대천사+구인수), 동일 피해 계수·저항/HP. slow cast만 cast_action/impact .8→1.6s 변경, no splash는 splash coefficient105→0 변경. 실재 챔피언의 동등 스탯 실측 아님.
+
+| profile | attacks landed | cast impacts | primary DPS | total DPS |
+|---|---:|---:|---:|---:|
+| historical Ziggs hypothesis | 9 | 2 | 90.061 | 131.221 |
+| same stats slow cast synthetic | 7 | 2 | 78.883 | 120.043 |
+| same stats no splash synthetic | 9 | 2 | 90.061 | 90.061 |
+
+신규 합성 item: 2초마다 AP10, 3초마다 AS10%, 기본공격 mana3(crit6 정의, 실제 crit 비활성). item별 코드 없이 동일 dispatch, 10초 AP150/AS.91, 공격 적중7/스킬 착탄1, 전체 DPS57.29. 데이터 선언만으로 기존 primitive 조합이 가능함을 실증.
+
+한계: 새 adapter는 좁은 증명 범위(5 rule kinds/6 static stat fields, AP multiplier/periodic AP·AS 등), 허용 규칙의 모든 가능한 수치·복합 순서·기간이 검증된 것은 아니다. 특히 임의 소수 interval의 native float dedup 경계, rule schema type/범위 엄격성 및 immutable nested config, actual crit/Precision, generic AD/mana multiplier, stack cap/HP conditional/유일 제약, 신체 피해 유형/스킬 계수·대상 모델 확장 필요. profile schema는 Scenario의 제한 모델로서 전체 챔피언 행동 프로필 아님. existing oracle은 여전히 historical item-specific 수식으로 독립 회귀에만 사용. 실제 게임 근거/권리/현재 데이터 완성 없이 전역 최적 및 출시 금지. 별도 full upstream suite는 이번 실행하지 않음. main 미병합.

@@ -81,11 +81,11 @@
 
 - Audit 21: 7종 120 multiset/400 ordered candidates 및 진행률 보존 oracle 대안. 구현 0055adf419be5e710ee3fcebca89402ac9b52a30, [run #20](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49740245462) job 153226948348 completed/success 원본 JSON 확인. 신규 2403 PASS(1600 oracle+800 engine+3 경계), 기존 6532 회귀. 10초 4 multiset/30초 15 multiset의 피해가 진행률 가설에 따라 변경; 전체 최고는 두 가설에서 동일(10초 붉은 버프+쇼진+공허 542.004025, 30초 라바돈+구인수+붉은 버프 662.36416). 30초 기준 runner-up gap 0.304193 DPS. 진행률 가설은 oracle only. 출시/전역 최적 차단 유지.
 
-- Audit 22 진행: 메커니즘 우선 개발로 전환(사용자 승인). 외부 신규 후보 및 실제 source audit, historical 91개 item/88 champion 데이터 범위 파악. [메커니즘 감사](../research/2026-12-16-mechanism-coverage-audit.md). 신규 declarative proof 402831b4acf1057e14b6ca340e46f51750d7e55d; [run #21](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49746005565) 검증 결과 미확정. 기존 7종을 JSON rule 조합으로 등록, 공통 dispatch 및 데이터 프로필, 새 합성 item/profile 검증. 실제 범용 커버리지/현행 게임 승인 아님.
+- Audit 22: 메커니즘 우선 개발 전환(사용자 승인), [메커니즘 감사](../research/2026-12-16-mechanism-coverage-audit.md), 외부 실제 source/권리 검토 및 historical source 범위 91 item/88 champion 파악(완전 카탈로그 아님). 구현 402831b4acf1057e14b6ca340e46f51750d7e55d, [run #21](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49746005565) job 153245689620 completed/success, 원본 로그 253719자 확인. 신규 264 PASS: 7종 JSON rule migration 120 multiset+8 mixed burn 역순 ×10/30초=256 기존 독립 oracle/actual engine parity, 3 profile, 1 synthetic mixed item, 4 reject. 이전 8935 회귀 PASS, 합계9199 실행(중복 포함). 동일 기본 스탯/아이템에서 historical profile 전체 DPS131.221, slow cast 합성120.043, no splash 합성90.061; 주 피해 no splash 90.061 동일. 새 합성 item AP150 AS.91 결과. 공통 rule 5종, static stat 제한 및 확률 미검증; 전체 아이템/챔피언 지원 아님. 정본 v0.4. 전역 최적/출시 차단, PR#4 draft/main 미병합.
 
 ## 다음 작업
 
-1. Audit22 CI 결과 실제 확인, 실패 원인 수정 후 최종 기록. 공통 규칙 계약 및 커버리지 감사 기준으로 구현 계획 변경. 신규 아이템별 코드 추가 금지; raw 역사적/현행 전체 일반 완성 아이템의 효과를 공통 rule로 매핑(카탈로그 누락/권리/버전 확인), 미구현 rule 우선순위. 기존 엔진 직접 지원 범위와 exact-clock 통합 상태 구분.
+1. 공통 규칙 계약 및 커버리지 감사 기준으로 개발. Audit22 proof는 통과하였으나 제한 스키마/실행 범위이므로 전체 엔진으로 확정하지 않는다. 신규 아이템별 코드 추가 금지; raw 역사적/현행 전체 일반 완성 아이템의 효과를 공통 rule로 매핑(카탈로그 누락/권리/버전 확인), 미구현 rule 우선순위. 기존 엔진 직접 지원 범위와 exact-clock 통합 상태 구분.
 2. 신규 공통 메커니즘: 치명타/Precision/조건부 마나·증폭과 확률적 기대값, stat 변환/상한 및 누적/기간 상태, 대상 조건, 생존/피격/처치. 각 기능 구현 전 폭넓은 외부 탐색 게이트 유지. 내셔 등은 대표 검증 데이터로 사용. 확률 모델과 event scope/중복 피해 차단 및 actual tests 우선.
 3. 챔피언 프로필 데이터 수집/정규화 및 유형별 대표 검증(평타/마나/연속타격/범위/고정공속/특수 자원). 기존 외부 Timing/ability/effect/공격 변형 자료 우선. generic으로 불가능한 예외만 제한 구현. 진행률·시전 취소·타겟 사망/전환·다중 burn source 실측 근거 및 모델 선택.
 4. 19.2 상세 데이터 확보·권리·한국 live/build/hotfix, 현행 카탈로그·필드 provenance, 실제 게임 관측 검증. 역사적 모델과 현행 데이터 혼용 금지. 연구 UI 및 성능 실증, 전역 최적·출시 차단 유지.

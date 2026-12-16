@@ -18,6 +18,10 @@
 
 사용자 지시: Phase 1 심층 연구를 우선한다. Phase 2~3의 데이터/근거 검증은 병행 가능하나 신규 엔진 설계 확정과 구현은 재사용 ADR 이후. [확장 조사 및 게이트](../research/2026-12-16-external-project-survey.md) 참조. 작은 사례부터 만들고 규칙·데이터·테스트 보강. Phase 7~8에서 전체 전투 재현 필요 범위와 조건 기반 DPS 모델 충분 범위를 다시 구분한다.
 
+## 메커니즘 중심 개발 순서 (Audit22 / 사용자 확정)
+
+Phase 3~7 수행 단위를 개별 아이템 구현에서 공통 규칙 구현·검증 및 전체 데이터 매핑으로 전환한다. [메커니즘 커버리지 감사](../research/2026-12-16-mechanism-coverage-audit.md)에서 외부 재사용/현재 exact clock 연결/데이터 표현/미지원 경계를 분리한다. 공통 effect rule → 여러 item/trait/ability로 적용 → 다양한 champion combat profiles로 검증. 카탈로그 전수 매핑 후 실제 신규 메커니즘과 특수 예외만 구현. 신규 기능 전 폭넓은 외부 탐색 필수. 기존 회귀/코어 재사용, 별도 DSL/엔진 전면 재작성 금지. 전체 세트·실제 게임 지원은 기존 Gate 기준 그대로.
+
 ## 마일스톤
 
 M0 Foundation(개발 기반·데이터 확보) → M1 Combat Prototype(대표 타임라인) → M2 Item Optimizer(실제 전수 탐색) → M3 Web MVP(직접 사용) → M4 Core v1(현 세트·패치 대응) → M5 Analysis Platform.
