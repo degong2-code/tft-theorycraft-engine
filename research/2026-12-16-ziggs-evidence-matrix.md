@@ -65,3 +65,11 @@ TFTraits https://tftraits.com/champions/ziggs 의 검색 색인(2026-12-16): 공
 4. 조건 및 효과 증거가 불완전하면 연구용 synthetic 또는 명시적 historical 모드만. 제품 순위 차단. 모든 일반 완성 아이템을 확보하지 않은 제한 범위는 전체 3신기가 아니다.
 
 현재 prototype에서 사용한 synthetic AD modifier 값은 실제 아이템 수치가 아니다. 이 문서는 데이터 요구사항 및 관측값만 기록한다.
+
+## Audit 17 추가 공개 근거 (2026-12-16 KST)
+
+- R1 공식 19.2 패치 노트 본문 직접 접근 성공: https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/ . 게시 2026-12-15 19:00 UTC. 직스 기본 공격 추가 피해 37/56/84→33/50/75 AP 확인. 실제 한국 live build/hotfix 인증은 별도.
+- LBB: https://www.littlebuddybot.com/ko/set/ 및 https://www.littlebuddybot.com/en/set/ 직접 공개 본문 조회 성공. 페이지는 19.2/12월16일 갱신 표기. 한국어 직스 2성 passive50, active235, 인접105, mana0/50, AS0.7, armor/MR25, range4 확인. 라바돈/쇼진/대천사/공허의 툴팁 사실값도 역사적 연구 정의와 일치. 이 페이지는 103개 챔피언 항목(영웅 증강 변형 포함), 174개 아이템 항목(모든 분류 포함), 특성47 및 증강359를 표기한다. 공식 94개 로스터와 동일 카탈로그로 취급 금지. 표의 AD 열은 도구 텍스트에서 값 미확인. 버전 고정 후보 URL /ko/19.2/set/ 접근 실패. 직접 원시 응답/해시/출처 빌드/라이선스 및 재배포 권리 미확인.
+- TFTraits https://tftraits.com/champions/ziggs/ 실제 본문: 이전 passive37/56/84, active155/235/355, splash70/105/160. 타이밍 설명 0.80초 마나 잠금, 초과 마나 보존, 0.57초 공격→적중 및 0.43초 회복이 확인됨. 자체 모델 설명이며 현행 19.2나 게임 관측 증명 아님. TFT Flow의 0.78초와 별도 가설.
+- LBB 후속 아이템 근거: 모렐로 HP150/AP20/regen1 및 10초 burn1%·wound33%; 붉은 버프 AS45/DA3% 및 5초 burn1%·wound33%; 구인수 AP10/AS10/초당 AS7%; 내셔 HP150/AP15/AS15/crit20, 일반 공격 +2 mana 및 치명타 공격 +4 mana. 효과 시점/중첩/갱신/수치 출처 빌드 검증은 계속 필요.
+- 민감도 계산은 기존 19.1c baseline을 유지. LBB 공개 19.2 표시값을 조용히 덮어쓰지 않았으며 19.2 전체 게임 정확도 승인하지 않음.

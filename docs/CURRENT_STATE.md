@@ -63,19 +63,19 @@
 
 ## 미완료 및 차단
 
-- 공식 19.2 공개 확인. 한국 라이브 빌드/핫픽스/상세 전투 데이터 미확인. Data Dragon 공식 카탈로그 실제 확보·재현 성공이나 전투 수치/효과 원본 부족. 기존 CDragon 경로는 세트19 부재, LoLChess 자동 접근 실패. 새로운 허용 데이터 경로 필요.
+- 공식 19.2 공개 확인. 한국 라이브 빌드/핫픽스/상세 전투 데이터 미확인. Data Dragon 공식 카탈로그 실제 확보·재현 성공이나 전투 수치/효과 원본 부족. 기존 CDragon 경로는 세트19 부재, LoLChess 자동 접근 실패. Little Buddy Bot 19.2 공개 표 직접 조회 성공(원시 데이터/빌드·권리 미확인). 새 데이터 경로 후보 검증 필요.
 - 기존 Teamfight Simulator 조회 최신 커밋은 2024-03-16, README는 6.5 기준. package.json에 ISC 표기 있으나 LICENSE 및 LICENSE.md 미조회. 실제 코드/의존 권리/실행 감사 미완료. 직접 재사용 보류.
 - TFTraits 공개 모델의 타이밍 설명 및 일부 수치 확인, 실제 동일 조건 실행/게임 일치 미검증. Fight Lab WASM/자료 권리·버전 미확인. tft_rl MIT의 83개 전투 테스트 반복 통과, 자체 전수 탐색 및 native reducer/실제 dynamic item/ability hook 통합 실증. 전체 제품 엔진 채택/Set19 이전/브라우저 성능 미결정.
 - 전투 수식·타이밍·효과·상호작용 및 관측 미검증.
-- G0~G6 제품 전체 미통과. audit 01~15 참조. 실제 역사적 공허의 지팡이 11회 PASS 및 기존 회귀. 실제 게임 정확도/현행 데이터/제품 미검증.
+- G0~G6 제품 전체 미통과. audit 01~17 참조. 역사적 혼합 4종과 가설 민감도는 제한 검증. 실제 게임 정확도/현행 데이터/제품 미검증.
 
 - [core-engine-audit-16](../research/2026-12-16-core-engine-audit-16.md): 역사적 실제 아이템 4종 통합 ShredClock 및 혼합 전수 탐색, 구현 e73df91d7b4e4241952a932f4a828d5bf616a4a7, 임의 비교/고정 슬롯 d4d6af39ed503b5db3d3b56fbe39aded85a24fe9. [run #14](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49732662320) job 153202204456 completed/success 및 원본 로그 확인. 23 unit, 기존 151 통합 재통과, 신규 harness 338회(6조건×35=210 평가, 기존 모델 126회 직접 회귀, 명시적 적중/역순 2회). EXACT20/AT_MOST35, 공허 1개 고정 EXACT10/AT_MOST15, 임의 비교 조합(고정 제약 외 포함) 검증. 10초 이질 저항 다중 대상: 주 139.185 DPS 라바돈×2+공허, 전체 194.586 DPS 라바돈+쇼진+공허. 30초 동일 저항: 대천사+라바돈+공허 전체 223.818 DPS. 최초 피해 전 MR 감소 대안은 독립 oracle만 비교, 12개 목적·조건에서 leader 불변이나 30초 이질 저항 전체 233.127 DPS로 변화; 다른 가설 민감도 미검증. 19.2 자료/관측 및 실제 게임 합법성 미확정, 전역 최적·출시 차단 유지. main 미병합.
 
-- Audit 17 구현 후보: 4종 전수 가설 민감도, exact rational 순위/동률/최악 regret, 일부 타이밍 대안 실제 엔진 검증. **CI 결과 미확정**.
+- [core-engine-audit-17](../research/2026-12-16-core-engine-audit-17.md): 4종 실제 역사적 모델의 16개 명시 가설(기준 포함, 단독 변경 13, 결합 2), 6조건×35조합 전수 민감도. 구현 52b129c83b692f29b6050d514b481b4d71711e7e, [run #15](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49735049163) job 153210020249 completed/success, 원본 로그 확인. 신규 3360 rational oracle 평가 + 1260 실제 엔진 비교 = 4620 실행(기준 및 타이밍 5종; 나머지는 oracle만), 이전 23 unit/151 통합/338 혼합 회귀 PASS. 12개 전투조건×목적 모두 적어도 한 가설에서 leader 변경. 30초 무저항 전체에서 기준 대천사×2+쇼진 최악 상대 손실 13.193%, minimax 대천사+라바돈+쇼진 7.841%; 확률/신뢰구간/실제 게임 보장 아님. 기존 TFTraits 실제 본문 확인(여전히 passive56), 공식 19.2 노트 본문 확인 및 Little Buddy Bot 한국어/영어 19.2 표 신규 접근 성공, 직스 passive50/active235/splash105와 4종/후속 아이템 툴팁 교차 확인. 원시 빌드/권리/관측은 미확인. 전역 최적·출시 차단, main 미병합.
 
 ## 다음 작업
 
-1. P0-2: 실제 4종 혼합 연구의 순위 민감도 확장. MR 최초 피해 전/후 oracle 결과를 시작점으로 passive eligibility, 라바돈 복수 배율, regen/lock/overflow, 타이밍/스냅샷 가설별 상위 조합 차이와 순위 안정성 검증. 근소 순위는 확정 금지. 필요시 엔진 대안 가설 경로를 명시적으로 검증.
-2. RULE-03: 최대 체력 기반 지속 피해에서 실제 최대 HP와 평가용 HP 분리 및 유한 HP/사망/과잉 피해 계약. burn tick/refresh/귀속/비중첩. 구인수 높은 AS와 중첩 투사체, 내셔 치명타 연계 마나, 일반 packet 피해 전 중복 차단 및 failure scope 확장.
-3. 실제 19.2 자료·관측 확보 병행. 공식 패치 목록 재확인, Carson set19 HEAD 및 build index는 19.1c 그대로. 반복 검색보다 허용된 신규 원천/실응답/빌드 매핑 필요. 제한 범위 UI/성능 실증, 전역 최적/출시 차단 유지.
+1. RULE-03: 최대 체력 기반 지속 피해. 모렐로노미콘을 우선, 기존 MIT burn/StatusEffect/hook 실제 구현 및 테스트 감사 후 실제 최대 HP와 평가용 HP, 유한 HP/과잉 피해/사망/피해 귀속/틱·refresh·비중첩 계약 수립. 기존 공통 clock에 최소 실제 아이템 수직 슬라이스 연결. 붉은 덩굴정령은 AS·피해증폭 및 중첩 제한과 함께 검증.
+2. 현행 19.2 데이터 확보 병행: Little Buddy Bot 한국어/영어 표를 새로운 공개 보조 근거 후보로 삼아 버전별 접근·field provenance·카탈로그 범위·권리 확인. 실제 한국 live/build/hotfix, 원시 timing 및 관측은 별도 검증. 공식 패치 및 표의 사실값만 적용한 제한 가설과 역사적 기준을 구분. 이전 검색 색인 반복 금지.
+3. 구인수 고공속/중첩 투사체, 내셔 치명타 연계 마나 및 확률 기대값, 일반 packet 피해 전 중복 차단 및 failure scope 확장. 순위 민감도 모듈은 재사용하고 새 메커니즘에서 필요한 가설만 추가; 무한 가설 연구 금지. 연구용 UI와 성능 실증, 전역 최적·출시 차단 유지.
 4. PR #4 검토, 스택/권리 ADR. main과 작업 브랜치 구분.
