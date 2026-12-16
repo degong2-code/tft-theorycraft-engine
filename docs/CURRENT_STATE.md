@@ -10,13 +10,17 @@
 - 초기화 패키지의 내용 기반 정리본이며 Public 결정과 실제 저장소 상태 반영(원문과 바이트 단위 동일하지 않음).
 - 이슈 #1 RES-01, #2 DATA-01/02, #3 RULE-01/02 실제 등록.
 - 초기 외부 연구 증거: [research/2026-12-16-initial-evidence.md](../research/2026-12-16-initial-evidence.md). 기존 시뮬레이터의 SHA·README·package.json 및 라이선스 파일 조회 결과, 공식 패치/Unreal 전환 및 데이터 접근 실패 기록.
-- 현재 커밋 SHA는 Git 로그 기준. 외부 코드·원시 게임 데이터·계산 엔진·테스트·UI 미구현/미포함.
+- 현재 커밋 SHA는 Git 로그 기준. 외부 코드/원시 게임 데이터는 공개 저장소에 미포함. 자체 연구 probe/합성 테스트 및 Actions는 존재하며 실제 제품 계산 엔진/UI는 미구현.
 
 - 사용자 추가 지시: 기존 프로젝트 심층 연구 우선, 가능한 검색 경로 확대. [외부 프로젝트 확장 조사](../research/2026-12-16-external-project-survey.md) 기록. Carson Hu set19 실제 배포 코드(타이밍/시뮬레이터/worker 및 19.1c 빌드 인덱스), tft_rl MIT 엔진/문서 일부, Fight Lab 19.1c, tftkit Set19 수집 설정, TFT Lab 등 확인. 기존 엔진 개발 결정 보류.
 
 - 재개 후 핵심 엔진 감사: [core-engine-audit-01](../research/2026-12-16-core-engine-audit-01.md). Carson set19 정확한 HEAD f04d3276e695eebd4fe7f57f826f0dc1402fb978 고정, 실제 피해/목적함수/확률 발동/더미 모델 감사. tft_rl MIT의 기본 의존성 없음 및 스탯·효과·공격 세션·테스트 파일 확인. 코드 재사용 미결정.
 - 자체 합성 검증 스크립트 [model_counterexamples.py](../research/experiments/model_counterexamples.py) 로컬 실행 PASS 2건 (커밋 a76e64a3353a610f0b522f8a0ce65a0cb8f9448e). 목적함수에 따른 순위 역전, 확률 발동 근사 오차 검증. 실제 TFT 수치/엔진 테스트가 아님.
 - 소스 감사 커밋 9f9951bff6df99c1c0b37f69fadd241d619aa1f9.
+
+- [core-engine-audit-02](../research/2026-12-16-core-engine-audit-02.md) (커밋 f9b845952b03c46b9a3f28ba2aa4e0053589f2c9): 로컬 DNS 장애를 Actions로 해결. 두 실제 workflow run [#1](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49695622042), [#2](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49695859071) 모두 success 및 job 로그 확인. tft_rl 고정 MIT SHA에서 동일 83개 starter 전투 테스트 각각 통과, container exit 0. 실제 TFT 정확도/전체 테스트는 별도.
+- [source_probe.py](../research/experiments/source_probe.py) 및 [research-probes.yml](../.github/workflows/research-probes.yml) 추가. 공식 Data Dragon 16.23.1/16.24.1 HTTP 200, 로스터 94/특성 50, 최신 아이템 카탈로그 170/증강 346, ko_KR 94; 원본 및 data-only 해시, 두 버전 diff 확보. 수치/로직 부족, CDN 버전과 TFT 라이브 빌드 구별.
+- CDragon 16.24 en_us JSON 전체 setData 35개 검사: 세트19 0개. 해당 경로 제외. LoLChess 지정 페이지 두 번 202/빈 응답. TFTKIT의 역사적 16.23.1 생성 결과 94/94 조인, 불일치 2건 확인. Fight Lab Rust 원본은 pinned tree에 없음; 공개 WASM/TS fallback 및 실제 schema 메타 patch=pbe, README 19.1c와 불일치. 상세는 감사 02.
 
 ## 확정 및 후보
 
@@ -27,18 +31,18 @@
 
 ## 미완료 및 차단
 
-- 공식 19.2 공개 확인. 한국 라이브 빌드/정적 데이터/핫픽스/커버리지 미확인. 공식 문서의 신·구 안내 혼재, 웹 원본 접근 실패, 로컬 DNS 실패. 네트워크 허용 환경에서 재검증 필요.
+- 공식 19.2 공개 확인. 한국 라이브 빌드/핫픽스/상세 전투 데이터 미확인. Data Dragon 공식 카탈로그 실제 확보·재현 성공이나 전투 수치/효과 원본 부족. 기존 CDragon 경로는 세트19 부재, LoLChess 자동 접근 실패. 새로운 허용 데이터 경로 필요.
 - 기존 Teamfight Simulator 조회 최신 커밋은 2024-03-16, README는 6.5 기준. package.json에 ISC 표기 있으나 LICENSE 및 LICENSE.md 미조회. 실제 코드/의존 권리/실행 감사 미완료. 직접 재사용 보류.
-- TFTraits 실제 기능·계산 방식 미검증.
+- TFTraits 실제 기능·계산 방식 미검증. Fight Lab의 WASM/자료 라이선스 및 버전 미확인. tft_rl MIT의 일부 전투 테스트 실제 통과; 전체 엔진 성능/19 전환 및 재사용 경계 미결정.
 - 전투 수식·타이밍·효과·상호작용 및 관측 미검증.
-- G0~G6 미통과. 합성 연구 반례 2건 PASS; 실제 TFT 엔진 테스트는 아직 없음. 계산 정확도 주장 금지.
+- G0~G6 제품 전체 미통과. G0/G1 일부 공식 카탈로그 접근 증거 확보. 합성 연구 반례 2건 PASS, tft_rl 83개 제한 테스트 2회 PASS; 우리 엔진 및 실제 게임 일치 테스트는 없음. 계산 정확도 주장 금지.
 
 ## 다음 작업
 
-1. #1 RES-01 심층 연구 우선: tft_rl MIT 코어의 실제 clone/import/test 및 모듈 의존성·세트 이전 비용 확인. Fight Lab Rust 원본/테스트 및 tftkit builder 실응답 연구, Carson의 주요 구현 가설 검증과 후보 추가 탐색.
-2. RES-02: TFTraits/Carson/TFTClimb/AlphaSim 등의 같은 빌드·조건 벤치마크 및 차이 원인 분석. 상호작용 페이지 접근 제한 기록.
-3. #2 DATA-01/02 병행: tftkit Set19 소스 및 공개 공식/보조 자료 실제 응답·버전·권리 확인. 19.2 대응 미검증.
-4. #3 RULE-01/02: 기존 연구를 규칙 가설 및 테스트에 연결. 과거 세트 또는 타 시뮬레이터 결과를 게임 진실로 간주 금지.
-5. ADR-01: 연구 수락 기준 충족 후 모듈별 재사용/독자 구현 및 스택 결정. 이후 대표 챔피언/최소 엔진.
+1. #1 RES-01: tft_rl MIT 코어의 제한된 실행 검증 성공을 바탕으로 독립 headless harness(고정 전투 시간/피해 귀속/더미/3슬롯 후보 반복) 및 비용 측정. 135개 엔진 blob에서 Set18 결합부와 재사용 가능한 코어 식별. 외부 원본을 공개 저장소에 복사하지 않고 실행/근거부터 검증.
+2. #2 DATA-01/02 병행: 19.2 상세 스탯/스킬/아이템 효과를 얻는 정상적이고 권리 확인 가능한 원천 및 패치 변경 교차검증. 이미 성공한 Actions probe 재사용. CDragon 16.24 legacy 경로 및 PBE schema를 최신 데이터로 사용 금지.
+3. RES-02: TFTraits/Carson/TFTClimb/AlphaSim 등 동일 버전·조건 비교, 목표 함수/확률/타겟 차이 파악. 상호작용 및 권리 제한 기록.
+4. #3 RULE-01/02: 기존 구현을 검증 가설/독립 사례에 연결. 과거 세트 또는 외부 테스트 PASS를 실제 게임 정확도로 오인하지 않음.
+5. ADR-01: 충분한 근거 후 모듈별 재사용/독자 구현 및 스택 결정. 이후 대표 챔피언/최소 엔진. 외부 성과 최대 활용.
 
-이번 조사는 부분 소스 감사 및 독립 합성 반례 실행이며 외부 엔진 실행·현행 게임 검증은 아직 없음. 계획만 늘리지 않고 구체적 검증 증거/코드/테스트를 남긴다.
+계획만 늘리지 않고 구체적 검증 증거/코드/테스트를 남긴다.
