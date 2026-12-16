@@ -32,6 +32,12 @@ Trait/Augment: 활성 조건, 효과 범위, 단계별 파라미터, 이벤트 �
 
 데이터와 코드 분리. 숫자 변경은 값 교체, 의미 변경은 핸들러·테스트 변경. 임의 문자열/거대 if-else 대신 검증 가능한 공통 primitives(스탯 수정, 피해, 마나 변화, 상태 적용, 예약 발동)와 제한된 특수 핸들러. 미지 필드의 조용한 무시 금지.
 
+### 3.1 메커니즘 우선 전환 (Audit 22)
+
+실제 지원 계약을 기반으로 공통 계산/상태/이벤트 엔진과 데이터 레코드를 분리한다. 기존 MIT core의 stat reducer, status, item/ability hooks, damage, resource 및 native projectile을 우선 재사용. 별도 범용 엔진 전면 개발 금지. 연구용 `mechanism_catalog.json`의 규칙을 `mechanism_slice.py`가 검증·컴파일하고 공통 dispatch에서 실행한다. 현재 범위는 AP multiplier, periodic AP/AS, attack mana(치명타 조건 입력만, 실제 확률은 미지원), MR shred, burn/wound, 제한 stat fields. 기존 독립 oracle과 회귀를 유지한다. 이를 최종 범용 규격으로 확정하지 않는다.
+
+ChampionCombatProfile: base stats/star/role/trait refs + attack phase/variant and projectile parameters + resource policy (gain moments/lock/overflow) + spell/action timing + damage/target selectors + custom behavior reference. 자료가 부족하면 필수 필드를 UNKNOWN으로 남기고 계산 차단한다. 능력치 동일성과 전투 프로필 동일성은 별개다. 초기 JSON profile은 직스 가설과 합성 반례이며 현행 다른 챔피언 지원이 아니다. 이후 다양한 역할/공격/스킬 유형에서 공통 primitive를 검증하고 예외만 구현. 능력치와 효과 값만 바꾸면 가능한 경우 데이터 갱신으로 처리. 모델의 지원 규칙·조건이 충분한지 전체 후보에 대해 사전 검사.
+
 ## 4. 전투 엔진
 
 이산 이벤트 큐 또는 검증 가능한 틱 모델 비교. 실제 서버의 처리 순서·시간 해상도가 불명확하므로 방식 선결정 금지. 이벤트 방식은 time/phase/sequence ordering, 결정론적 tie-break, 무한 0시간 루프 방지, 스탯 변경 시 공격 예약 갱신, 취소/만료 처리. 틱 방식은 양자화 오차와 틱 경계 의미 테스트.
