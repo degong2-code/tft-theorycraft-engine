@@ -118,11 +118,11 @@ class Clock:
         return self.trace
 
 
-def build(data, scenario, spawn):
-    registry = ItemRegistry(data.items,data.config.max_items_per_unit)
+def build(data, scenario, spawn, *, equipped=(), ability_id=ID):
+    registry = ItemRegistry({**data.items, **{item.id:item for item in equipped}},data.config.max_items_per_unit)
     base = data.champions["TFT17_Kindred"]
     target_base = data.champions["TFT17_Poppy"]
-    champ = replace(base,traits=(),ability=AbilityDef("Research spell","mana",ID,
+    champ = replace(base,traits=(),ability=AbilityDef("Research spell","mana",ability_id,
         params={"passive":float(scenario.passive)}),
         stats=replace(base.stats,health=(900.,)*3,attack_damage=(float(scenario.ad),)*3,
             attack_speed=float(1/scenario.period),attack_range=4,crit_chance=0.,
@@ -132,7 +132,7 @@ def build(data, scenario, spawn):
         stats=replace(target_base.stats,health=(1e6,)*3,armor=0.,magic_resist=0.,
             attack_damage=(0.,)*3,attack_speed=.01,starting_mana=0.,
             max_mana=1e6,mana_per_attack=0.,crit_chance=0.))
-    actor = UnitInstance(champ,1,registry=registry)
+    actor = UnitInstance(champ,1,list(equipped),registry=registry)
     target = UnitInstance(dummy,1,registry=registry)
     board = Board()
     place_team([actor],[(0,3)],team=0,board=board)
