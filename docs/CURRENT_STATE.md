@@ -67,7 +67,7 @@
 - 기존 Teamfight Simulator 조회 최신 커밋은 2024-03-16, README는 6.5 기준. package.json에 ISC 표기 있으나 LICENSE 및 LICENSE.md 미조회. 실제 코드/의존 권리/실행 감사 미완료. 직접 재사용 보류.
 - TFTraits 공개 모델의 타이밍 설명 및 일부 수치 확인, 실제 동일 조건 실행/게임 일치 미검증. Fight Lab WASM/자료 권리·버전 미확인. tft_rl MIT의 83개 전투 테스트 반복 통과, 자체 전수 탐색 및 native reducer/실제 dynamic item/ability hook 통합 실증. 전체 제품 엔진 채택/Set19 이전/브라우저 성능 미결정.
 - 전투 수식·타이밍·효과·상호작용 및 관측 미검증.
-- G0~G6 제품 전체 미통과. audit 01~18 참조. 역사적 혼합 4종과 가설 민감도는 제한 검증. 실제 게임 정확도/현행 데이터/제품 미검증.
+- G0~G6 제품 전체 미통과. audit 01~19 참조. 역사적 혼합 4종과 가설 민감도는 제한 검증. 실제 게임 정확도/현행 데이터/제품 미검증.
 
 - [core-engine-audit-16](../research/2026-12-16-core-engine-audit-16.md): 역사적 실제 아이템 4종 통합 ShredClock 및 혼합 전수 탐색, 구현 e73df91d7b4e4241952a932f4a828d5bf616a4a7, 임의 비교/고정 슬롯 d4d6af39ed503b5db3d3b56fbe39aded85a24fe9. [run #14](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49732662320) job 153202204456 completed/success 및 원본 로그 확인. 23 unit, 기존 151 통합 재통과, 신규 harness 338회(6조건×35=210 평가, 기존 모델 126회 직접 회귀, 명시적 적중/역순 2회). EXACT20/AT_MOST35, 공허 1개 고정 EXACT10/AT_MOST15, 임의 비교 조합(고정 제약 외 포함) 검증. 10초 이질 저항 다중 대상: 주 139.185 DPS 라바돈×2+공허, 전체 194.586 DPS 라바돈+쇼진+공허. 30초 동일 저항: 대천사+라바돈+공허 전체 223.818 DPS. 최초 피해 전 MR 감소 대안은 독립 oracle만 비교, 12개 목적·조건에서 leader 불변이나 30초 이질 저항 전체 233.127 DPS로 변화; 다른 가설 민감도 미검증. 19.2 자료/관측 및 실제 게임 합법성 미확정, 전역 최적·출시 차단 유지. main 미병합.
 
@@ -75,9 +75,11 @@
 
 - [core-engine-audit-18](../research/2026-12-16-core-engine-audit-18.md): 역사적 모렐로노미콘 실제 upstream ON_HIT/burn/wound/HP loss 코어 재사용, max HP 명시(기존 100만 더미를 burn에 사용하지 않음), NeverReset 1초 tick/10초 refresh/target별 phase, 고정 생존 연구에서 사망 후보 차단. 구현 d815a415b9f667eb54ff39679cd3f7ee8cfc0a10, [run #16](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49736045135) job 153213254291 completed/success, 실제 로그 203130자 확인. 신규 29회 PASS(24 조합·조건, 3 copy별 경계, oracle/runtime 사망차단 2), 기존 5132 실행 회귀 PASS. 1000/2000 HP 두 대상 각 10틱=300 true damage, 상처 33%로 30 heal→20.1, 5 HP 남은 대상의 10 raw burn은 실제5 손실 후 사망/추가 피해0. 1~3 copy 동일 tick/상처 효과, 마나/AP에 따른 전체 피해 변화는 별개. 30초 고체력 가상 조건에서 모렐로 1개 전체 DPS 464.467, burn 11960; HP 재배치 시 416.467/10520. 실제 게임 추천 아님. 공허/모렐로 혼합 및 다중 burn source, 저체력 재탐색/retarget, 실게임/19.2 검증 미완. 기존 평가용 100만 HP 기본값은 비DoT 기존 harness 회귀용이며 이 경로는 실제 max HP를 필수로 요구. 전역 최적/출시 차단 유지. main 미병합.
 
+- [core-engine-audit-19](../research/2026-12-16-core-engine-audit-19.md): 실제 upstream red_buff hook과 burn/wound/damage_amp/stat/HP 코어 재사용. 공허+화상의 공통 대상 상태 expiry 및 정밀 oracle, ordered loadout 검색. 구현 e39401873c2d046cedf4d516076cb57050e7ea4c, 정확 유리수 순위 48472b53a0108a2ec033f01be4be2d6879d085c7. [run #17](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49736798252) 및 [run #18](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49736866141) success, 최종 job 153215949515 원본 로그 217990자 확인. 신규 836회(830 실제 engine+독립 oracle 순열 대조, 경계4, 차단2), 기존 5161 실행 재통과. 기존 timing에서 6종 84 multiset 중 8개 overlap 불가로 전체 탐색 차단(evaluated0); red 제외 5종 56 multiset/156 순열 완전 탐색, 명시적 recovery .2s 대안에서 6종 84/259 순열 완전 탐색(10/30초 각각). 30초 기존 5종 주 대상 라바돈+모렐로+공허 315.526 DPS, 전체 대천사+모렐로+쇼진 596.730 DPS. 회복 .2초 대안 6종 전체 라바돈+붉은 버프+공허 650.287 DPS, 기존과 다른 모델. 동일 burn 강도 최신 hook의 duration/label 우선(원시 NeverReset phase 유지), 실제 engine에서 red→morello 20틱/309, morello→red 10틱/154.5(두 대상 경계); 대안 30초 2개 multiset 순서별 전체 DPS 차이9.613333. 게임에서 장착 순서가 영향을 준다는 증거 아님; 우선순위 및 burn amp 검증 필요. 실제 한국 19.2/실측/전역 최적·출시 차단 유지. main 미병합.
+
 ## 다음 작업
 
-1. RULE-03 후속: 공허/모렐로 공통 상태 시간 계약 및 붉은 덩굴정령(AS·피해증폭·burn/wound 5초) 통합. pinned MIT red_buff hook 및 실제 19.1c/19.2 사실값 재확인, 동일 강도 burn의 source/지속시간 충돌 가설 및 tick phase 유지 검증. 다른 아이템과의 전수 탐색은 모든 후보 유한 HP/공속 계약 충족 조건에서만 실시. 실제 최대 HP가 낮아 사망하는 대상에 대한 타겟 전환·시전 이미 확정된 피해 처리 별도 연구; 사망 후보를 조용히 누락하지 않음.
-2. 구인수 고공속/중첩 투사체, 내셔 치명타 연계 마나 및 확률 기대값, 일반 packet 피해 전 중복 차단 및 failure scope 확장. 필요한 가설만 추가, 연구 UI와 성능 실증.
-3. 19.2 상세 데이터: Little Buddy Bot 공개 보조 표의 버전별 접근, field provenance·카탈로그 범위·권리, 한국 live/build/hotfix 및 원시 timing·실제 관측 검증. 역사적 모델과 패치 변경값 혼용 금지. 전역 최적/출시 차단 유지.
+1. P0: 고공속 중첩 투사체 및 공격 진행. **기존 pinned MIT projectile queue/attack timing 및 관련 tests를 먼저 실제 감사·실행하여 재사용 가능한 부분을 확인**, Carson 등 권리 미확정 구현은 사실값/설계 비교만. 현재 공통 clock의 비중첩 계약이 실패하는 8 multiset을 회귀로 고정. 기존 엔진에서 재사용 불가 또는 차이 확인된 시간/진행률·snapshot·cast interrupt 부분만 최소 adapter 확장. .2초 대안은 해결책 아님. 구인수 시간별 AS +7% 누적 포함 검증. 
+2. 내셔 치명타 연계 마나·재현 가능한 확률 기대값, finite HP/retarget 및 다중 burn source/동일 강도 갱신 우선권·피해증폭/출처 의미. 기존 MIT 구현/테스트 우선 재사용. 일반 packet 피해 전 중복 차단 및 실패 범위 확장.
+3. 19.2 상세 데이터: Little Buddy Bot 공개 보조 표의 버전별 접근·field provenance·카탈로그 범위·권리, 한국 live/build/hotfix 및 원시 timing·실제 관측 검증. 역사적 모델과 패치 변경값 혼용 금지. 연구 UI와 성능 실증. 전역 최적·출시 차단 유지.
 4. PR #4 검토, 스택/권리 ADR. main과 작업 브랜치 구분.
