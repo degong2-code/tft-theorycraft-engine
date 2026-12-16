@@ -45,11 +45,12 @@ class Packet:
 class Rule:
     instance:str
     scope:str
+    owner:int
     kind:str="cast"
     roles:tuple=("primary","secondary")
     positive_hp_only:bool=True
     def __post_init__(self):
-        if not isinstance(self.instance,str) or not self.instance or self.scope not in ("action","target","packet"):
+        if not ident(self.owner) or not isinstance(self.instance,str) or not self.instance or self.scope not in ("action","target","packet"):
             raise ValueError("invalid rule")
         if self.kind not in ("cast","attack") or not self.roles or len(set(self.roles))!=len(self.roles) or any(x not in ("primary","secondary") for x in self.roles):
             raise ValueError("invalid eligibility")
@@ -68,7 +69,8 @@ class ProcLedger:
     'action' means first ELIGIBLE connected packet of this cast/attack, not
     ON_CAST. 'target' means once per action per target, including later waves.
     'packet' means each distinct packet. Instances, not item IDs, distinguish
-    copies. No actual effect execution here.
+    copies, and owner IDs prevent one actor from inheriting another actor’s effects.
+    No actual effect execution here.
     """
     def __init__(self):
         self.received=set()
@@ -79,7 +81,7 @@ class ProcLedger:
         packets,rules=tuple(packets),tuple(rules)
         if not packets or any(not isinstance(p,Packet) for p in packets):
             raise ValueError("nonempty packet batch required")
-        if any(not isinstance(r,Rule) for r in rules) or len({r.instance for r in rules})!=len(rules):
+        if any(not isinstance(r,Rule) for r in rules) or len({(r.owner,r.instance) for r in rules})!=len(rules):
             raise ValueError("duplicate or invalid effect instance")
         if self.rules is not None and self.rules!=rules:
             raise ValueError("rule changes require explicit lifetime policy")
@@ -93,10 +95,10 @@ class ProcLedger:
         pending=set()
         for p in packets:
             for r in rules:
-                if p.action.kind!=r.kind or p.role not in r.roles or (r.positive_hp_only and not p.hp_loss):
+                if p.action.source!=r.owner or p.action.kind!=r.kind or p.role not in r.roles or (r.positive_hp_only and not p.hp_loss):
                     continue
                 tail={"action":(),"target":(p.target,),"packet":(p.index,)}[r.scope]
-                key=(r.instance,p.action,*tail)
+                key=(r.owner,r.instance,p.action,*tail)
                 if key not in self.fired and key not in pending:
                     pending.add(key)
                     grants.append(Grant(r,p))
@@ -109,7 +111,7 @@ class ProcLedger:
 class Tests(unittest.TestCase):
     def setUp(self):
         self.a=Action(1,1,"cast")
-        self.rules=(Rule("a","action"),Rule("t","target"),Rule("p","packet"))
+        self.rules=(Rule("a","action",1),Rule("t","target",1),Rule("p","packet",1))
     def p(self,i,target=2,t=1,role="primary",loss=1,action=None):
         return Packet(action or self.a,i,target,Fraction(t),role,loss)
     def counts(self,g):
@@ -120,16 +122,20 @@ class Tests(unittest.TestCase):
         self.assertEqual(self.counts(l.route([self.p(3,2,2),self.p(4,4,2)],self.rules)),(0,1,2))
     def test_distinct_casts_and_actors_at_same_time(self):
         l=ProcLedger()
-        self.assertEqual(self.counts(l.route([self.p(0),self.p(0,action=Action(1,2,"cast")),self.p(0,action=Action(9,1,"cast"))],self.rules)),(3,3,3))
+        self.assertEqual(self.counts(l.route([self.p(0),self.p(0,action=Action(1,2,"cast")),self.p(0,action=Action(9,1,"cast"))],self.rules)),(2,2,2))
+        # Same slot label on two actors is legal and each fires only for its owner.
+        both=(Rule("slot1","action",1),Rule("slot1","action",9))
+        grants=ProcLedger().route([self.p(0),self.p(0,action=Action(9,1,"cast"))],both)
+        self.assertEqual([(g.rule.owner,g.packet.action.source) for g in grants],[(1,1),(9,9)])
     def test_attack_not_spell(self):
         l=ProcLedger()
         self.assertEqual(l.route([self.p(0,action=Action(1,1,"attack"))],self.rules),())
     def test_independent_copies(self):
         l=ProcLedger()
-        self.assertEqual(len(l.route([self.p(0),self.p(1,3)],(Rule("slot1","action"),Rule("slot2","action")))),2)
+        self.assertEqual(len(l.route([self.p(0),self.p(1,3)],(Rule("slot1","action",1),Rule("slot2","action",1)))),2)
     def test_eligibility(self):
         l=ProcLedger()
-        rules=(Rule("primary","action",roles=("primary",)),Rule("any","action",positive_hp_only=False))
+        rules=(Rule("primary","action",1,roles=("primary",)),Rule("any","action",1,positive_hp_only=False))
         g=l.route([self.p(0,loss=0),self.p(1,role="secondary"),self.p(2)],rules)
         self.assertEqual([(x.rule.instance,x.packet.index) for x in g],[("any",0),("primary",2)])
     def test_duplicate_atomic(self):
@@ -154,9 +160,9 @@ class Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.p(0,loss=float("nan"))
         with self.assertRaises(ValueError):
-            ProcLedger().route([self.p(0)],(Rule("same","target"),Rule("same","action")))
+            ProcLedger().route([self.p(0)],(Rule("same","target",1),Rule("same","action",1)))
         with self.assertRaises(ValueError):
-            Rule("x","unknown")
+            Rule("x","unknown",1)
 
 if __name__=="__main__":
     unittest.main()

@@ -17,7 +17,7 @@ from proc_contract import Rule
 class Probe(SplashClock):
     def __init__(self,data,s,specs,rules):
         super().__init__(data,s,(),specs,"adjacent")
-        self.proc_rules=rules
+        self.proc_rules=tuple(replace(r,owner=self.actor.uid) for r in rules)
         self.grants=[]
     def on_scoped_procs(self,grants):
         for grant in grants:
@@ -54,10 +54,10 @@ def main(path):
     for specs in (DEFAULT,board):
         n=1 if specs==DEFAULT else 3
         for scope in ("action","target","packet"):
-            rows.append(run(data,s,specs,(Rule("slot1",scope),),1 if scope=="action" else n))
-    rows.append(run(data,s,board,(Rule("slot1","action"),Rule("slot2","action")),2))
-    rows.append(run(data,s,board,(Rule("slot1","target",roles=("primary",)),),1))
-    rows.append(run(data,replace(s,mana_lock=F(1)),board,(Rule("slot1","target"),),3,True))
+            rows.append(run(data,s,specs,(Rule("slot1",scope,0),),1 if scope=="action" else n))
+    rows.append(run(data,s,board,(Rule("slot1","action",0),Rule("slot2","action",0)),2))
+    rows.append(run(data,s,board,(Rule("slot1","target",0,roles=("primary",)),),1))
+    rows.append(run(data,replace(s,mana_lock=F(1)),board,(Rule("slot1","target",0),),3,True))
     print(json.dumps({"cases":len(rows),"rows":rows,"scope":"synthetic_proc_contract_only",
         "global_search_blocked":True,"product_release_allowed":False,"status":"PASS"},sort_keys=True))
 
