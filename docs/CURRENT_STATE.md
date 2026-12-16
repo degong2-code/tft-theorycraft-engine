@@ -40,6 +40,8 @@
 - [core-engine-audit-08](../research/2026-12-16-core-engine-audit-08.md) (commit a1d32b249f124f151583ecae07b95672bedf3719): [champion_timing_reference.py](../research/experiments/champion_timing_reference.py)와 [upstream_timing_audit.py](../research/experiments/upstream_timing_audit.py). [Research probes #10](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49719079345) completed/success 및 실제 두 job 로그 확인. 독립 rational timing 7 tests PASS(초기 #9 fixture 타입 오류 수정), pinned MIT engine 실제 타이밍 비교 8회 PASS. 역사적 2성 직스 무장착/무치명타/방어0 가정에서 first cast 6.714s, 30s 20타/4시전/3착탄 70.833 DPS; 공개 passive 변경만 반영 66.833 DPS, recovery 제거 가설 81.033 DPS. 기존 엔진 first cast 7.45(.05 tick)/7.32(.01 tick), 30초 즉시 cast 78.667 DPS, delayed/disarm 66.1/68.467 DPS. 모델 차이 확인, 실제 게임 정답 아님. 단순 tick 변경 또는 delayed callback만으로 일치 불가. 기존 계산/효과 재사용 유지, 시간 adapter 검증 필요.
 - 직스 evidence matrix commit 2b6d1a63d968331b2de7cb003e892e83ee8f7e8c: Carson 19.1c 원시 chrono attack launch .4/unlock .7, cast unlock .779, bomb spawn .3183 및 speed 1900(source units), timing 집계 .8/.8333 확인. TFTraits 시작→적중 .57/후딜 .43/first cast 6.71은 외부 모델 설명. .57을 비행시간으로 오인 금지. 현행 실제 거리/공속/착탄/타이밍 검증 미완.
 
+- [core-engine-audit-09](../research/2026-12-16-core-engine-audit-09.md): 작업 브랜치 work/timing-adapter-20261216, 구현 commit df0b2c40ff50342e549dfc3e059661e1957cc441. [explicit_clock_adapter.py](../research/experiments/explicit_clock_adapter.py), [Actions 49720241965](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49720241965) job success/로그 확인. 기존 reference 7 tests 및 14개 adapter 시나리오 PASS. 독립 Fraction 이벤트 큐 + 실제 MIT stat/land_attack/cast/resource/damage hook, 기준 모델 공통 timestamped multiset 및 실제 engine log/HP 대조. 10/20/30초 73.2/73.2/70.833 DPS, 최초 시전 6.7143s, 착탄 경계 355→590 피해. 모두 역사적 가설, 실제 게임 검증 아님. launch/spawn trace만, dynamic AS/periodic/status expiry/overlap/crit/이동/죽음/실제 아이템 미구현. 전체 tick loop 대체 아님. main은 이전 기준, 작업 브랜치에서 검토.
+
 ## 확정 및 후보
 
 - 사용자 결정: Public 저장소. SHA-1 설정 권장 안내, 저장소 해시 방식 자체는 별도 검증하지 않았다.
@@ -57,9 +59,8 @@
 
 ## 다음 작업
 
-1. #1/#3: 독립 기준과 legacy timing의 차이를 좁히는 작은 adapter 실험. 기존 MIT stat/damage/registry/effect 재사용 유지, attack start/launch/hit/recovery 및 cast start/spawn/impact/action lock/mana lock을 분리한 시간 계약을 실제 엔진과 연결. 먼저 가설 기준 타임라인과 개별 이벤트 동등성 검증, 이후 실제 게임 근거로 교정. 전체 신규 엔진 개발이나 legacy 무조건 채택 금지.
-2. #2 DATA-01/02: 직스 최신 build/공격 및 스킬 비행/공속별 타이밍/실제 아이템 효과 근거 확보. 정상 브라우저 저장 또는 정식 제공 원천, 실제 게임 관측. 19.2 공개 delta only는 연구 가설로 유지. 동일 검색 색인 반복으로 최신/정확 검증 주장 금지.
-3. #3 RULE-01/02, RES-02: 실제 동일 조건 타임라인·피해 비교, provenance registry. 무장착 및 소수 검증 아이템부터 수직 슬라이스 진행; 모든 아이템 미검증 상태에서는 전역 최적 표시 차단.
-4. ADR-01: 실제 timing adapter/데이터/정확도/성능 실증 후 제품 엔진 및 스택 확정. 연구 결과의 제품 출시 차단 유지.
+1. 작업 브랜치의 adapter 검토 및 회귀 유지. clock에서 동적 능력치/공속 변경, launch/hit snapshot 및 상태 만료/주기 효과의 수명 계약 검증. 기존 MIT 모듈 재사용, private seam 경계 명시.
+2. 직스 실제 데이터/빌드/타이밍/아이템 근거 확보 및 관측 검증. 역사적 가설과 19.2 delta-only 분리. 동일 검색 색인 반복을 검증으로 간주하지 않음.
+3. 제한 범위 아이템 효과를 연결하고 검증된 전수 탐색 및 coverage guard 사용. 실제 전역 최적 및 출시 차단 유지.
+4. 정확도·성능·권리 및 스택 ADR 결정. 작업 브랜치/PR과 main 구별.
 
-계획만 늘리지 않고 구체적 검증 증거/코드/테스트를 남긴다.
