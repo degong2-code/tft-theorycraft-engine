@@ -31,6 +31,9 @@
 - [core-engine-audit-05](../research/2026-12-16-core-engine-audit-05.md) (커밋 595103d0159561e268d25756b0cffaa8b88e431d): 엔진 독립 loadout_search, 확장 harness v2, coverage_guard 구현. Actions [#4](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49700178593) success 및 [#6](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49716627861) 두 job success 로그 확인. 0/1/2/3슬롯 1/8/35/112 합법 조합, 고정 제약 210건, 순열 812건(1 seed) 차이 없음, 각 run 1750회 PASS, 자체 loadout 5 + coverage 5 unit tests PASS. upstream 83 PASS 재확인. historical fixture 8종 중 미등록 effect ID 3종, 합법 3슬롯 77/112에 포함. 이는 과거 fixture ID와 registry 불일치이며 실제 현행 구현 부재와 동일하지 않다. 순위 확정 차단(0~3슬롯 모두 false), 진단 실행은 가능. 실제 게임 정확도/최적 조합 검증 아님.
 - 세트19 공식 AD/AP 증폭 변경 및 Carson의 역사적 파라미터 확인; item export Craftable 27 중 tactician 3 포함, 전체 일반 아이템 미포괄. Prismatic Playbook main 8bc2f5b04033b4bd3024a4ced2a6147567dfd385 재조회: 최신 커밋에도 champion 19.1c 및 item 원천 build PBE 표기. 현행 데이터 확보/권리/빌드 검증 미완료.
 
+- [core-engine-audit-06](../research/2026-12-16-core-engine-audit-06.md) (commit 511831acf4311cb6ea26692718dc4a84296129e7): 이전 미기록 effect_contracts/research_optimizer 및 [Research contracts #1](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49717209461) completed/success, 총 21 unit tests PASS(신규 11 + 기존 10). 자체 [native_vertical_slice.py](../research/experiments/native_vertical_slice.py)는 pinned MIT native_stats reducer와 전투 엔진 및 기존 research optimizer 실제 연결. [Research probes #7](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49717597311) completed/success 로그 확인: native arithmetic 10건, 가상 3종 10조합/선택 조합 22회, 9회 적중, 합성 225 vs 108 DPS, 117/52% 차이, 48% 효율. 불검증 빌드 엔진 호출 전 차단. 실제 아이템·직스·현행 게임 수치 아님. upstream 83 및 diagnostic 1750회 재통과. native reducer 재사용 seam 검증, 실제 dynamic AD/AP projection 미구현.
+- [직스 필드별 증거표](../research/2026-12-16-ziggs-evidence-matrix.md): 역사적 스탯/스킬/타이밍, 공개 19.2 변경 목표, UNKNOWN/CONFLICT 분리. 최신 원시 상세 데이터, 역할 마나·치명타·실제 타이밍·완전 카탈로그 검증 필요. 검색 색인만으로 최신 확정 금지.
+
 ## 확정 및 후보
 
 - 사용자 결정: Public 저장소. SHA-1 설정 권장 안내, 저장소 해시 방식 자체는 별도 검증하지 않았다.
@@ -42,15 +45,15 @@
 
 - 공식 19.2 공개 확인. 한국 라이브 빌드/핫픽스/상세 전투 데이터 미확인. Data Dragon 공식 카탈로그 실제 확보·재현 성공이나 전투 수치/효과 원본 부족. 기존 CDragon 경로는 세트19 부재, LoLChess 자동 접근 실패. 새로운 허용 데이터 경로 필요.
 - 기존 Teamfight Simulator 조회 최신 커밋은 2024-03-16, README는 6.5 기준. package.json에 ISC 표기 있으나 LICENSE 및 LICENSE.md 미조회. 실제 코드/의존 권리/실행 감사 미완료. 직접 재사용 보류.
-- TFTraits 실제 기능·계산 방식 미검증. Fight Lab의 WASM/자료 라이선스 및 버전 미확인. tft_rl MIT의 전투 테스트 83개 3회 통과 및 자체 890회 DPS/조합 실험 성공. Python headless adapter 유력, 전체 엔진 채택/19 전환/브라우저 성능 미결정.
+- TFTraits 실제 기능·계산 방식 미검증. Fight Lab의 WASM/자료 라이선스 및 버전 미확인. tft_rl MIT의 동일 83개 전투 테스트 반복 통과 및 자체 1750회 diagnostic, native reducer와 synthetic combat 22회 통합 성공. Python headless adapter 및 native reducer 유력, 전체 엔진 채택/19 전환/브라우저 성능 미결정.
 - 전투 수식·타이밍·효과·상호작용 및 관측 미검증.
-- G0~G6 제품 전체 미통과. G0/G1 일부 공식 카탈로그 접근 및 패치 필드 감시 증거 확보. 합성 연구 반례 2건 PASS, tft_rl 83개 제한 테스트 3회 PASS, historical fixture 독립 DPS adapter 890회 PASS; 패치 앵커 5개 단위 테스트 및 16개 역사적 필드 비교 PASS; 실제 제품 엔진/게임 일치 테스트는 없음. 계산 정확도 주장 금지.
+- G0~G6 제품 전체 미통과. G0/G1 일부 공식 카탈로그 및 패치 감시 증거 확보. 실제 검증 내역은 audit 01~06 참조. 최근 자체 21 unit tests, native 산술 10건 및 통합 22회 PASS; historical fixture 1750회 diagnostic PASS(미등록 효과 포함, 출시 차단). 제품 엔진/실제 게임 일치 검증은 없음.
 
 ## 다음 작업
 
-1. #2 DATA-01/02: 대표 챔피언 및 아이템별 필요한 필드/단위/출처/빌드/상호작용 증거표를 먼저 작성하고 실제 최신 데이터 확보. 정상 브라우저 저장 및 정식 제공 경로를 활용. 전체 자료가 없으면 검증된 최소 범위 연구로 제한.
-2. #1 RES-01: registry와 세트별 효과 분리, AD/AP 증폭·마나 지급·치명타·중첩 계층 독립 합성 검증 및 기존 코드 재사용 실험. 현재 fixture 미등록 ID를 단순 alias로 숨기지 않는다. coverage guard와 loadout search를 묶은 제한 연구 API.
-3. #3 RULE-01/02, RES-02: 실제 전투 타이밍·효과·상호작용 검증과 동일 빌드 외부 계산기 비교. 진단 결과를 실제 최적 조합이라 표시 금지.
-4. ADR-01: 실증 근거를 기반으로 대표 범위 엔진 및 스택 결정. G0~G6 전체 미통과. 기존 성과 최대 활용.
+1. #2 DATA-01/02: 직스 증거표의 UNKNOWN/CONFLICT 해소. 정상 브라우저 저장 또는 허용된 자료로 최신 빌드/스탯/타이밍/역할 마나/아이템 효과 및 권리 확인. 과거 스탯에 19.2 변경값을 덮어쓴 결과를 라이브 검증이라고 부르지 않음.
+2. #1 RES-01: 기존 native reducer 재사용 seam 검증을 실제 동적 stat projection/효과 등록, 공격·적중·마나·시전 이벤트의 synthetic integration으로 발전. 정적 AD 투영은 연구 전용. native channel 매핑 및 실제 아이템 효과는 근거 확보 후 구현.
+3. #3 RULE-01/02, RES-02: 독립 시간/피해 관측과 동일 빌드 외부 계산기 비교. 실제 provenance registry 및 범위 검증 API, 표본과 기대값 구분.
+4. ADR-01: 실증 근거로 대표 챔피언 제한 모델 및 스택 결정. 실제 현행 데이터가 부족한 경우 연구 모드로만 진행하고 확정 순위 차단.
 
 계획만 늘리지 않고 구체적 검증 증거/코드/테스트를 남긴다.
