@@ -55,7 +55,28 @@ def speed(s,ids,t):
     bonus+=F(7*ids.count("guinsoo"),100)*(t//1)
     return min(F(5), (1+bonus)/s.period)
 
-def timeline(s,ids):
+def phase_end(s,ids,start,work):
+    """Progress-preserving, piecewise-constant AS alternative (oracle only).
+
+    Work is measured in attack cycles; integrate at each stack boundary.
+    No approximation to actual game ticks or assertion of live correctness.
+    """
+    if work<0:
+        raise ValueError("negative attack work")
+    if "guinsoo" not in ids:
+        return start+work/speed(s,ids,start)
+    t=start
+    while work:
+        rate=speed(s,ids,t)
+        boundary=F(t//1+1)
+        available=(boundary-t)*rate
+        if work<=available:
+            return t+work/rate
+        work-=available
+        t=boundary
+    return t
+
+def timeline(s,ids,*,progress=False):
     """Independent action-boundary recurrence with a pending impact ledger.
 
     No engine calls or shared event queue. Merge resource tick and impact
@@ -109,14 +130,20 @@ def timeline(s,ids):
             continue
         period=1/speed(s,ids,now)
         ratio=period/s.period
-        launch=now+s.windup*ratio
-        ready=launch+(s.flight+s.recovery)*ratio
-        assert ready<=now+period
+        if progress:
+            launch=phase_end(s,ids,now,s.windup/s.period)
+            ready=phase_end(s,ids,now,(s.windup+s.flight+s.recovery)/s.period)
+            next_start=phase_end(s,ids,now,F(1))
+        else:
+            launch=now+s.windup*ratio
+            ready=launch+(s.flight+s.recovery)*ratio
+            next_start=now+period
+        assert ready<=next_start
         emit(now,"attack_start")
         emit(launch,"launch")
         pending.append((launch+s.flight,"attack"))
         advance(ready)
-        now=ready if ready>=lock and resource>=s.mana_cost else now+period
+        now=ready if ready>=lock and resource>=s.mana_cost else next_start
     advance(s.duration)
     return trace,ap(s.duration),resource
 
