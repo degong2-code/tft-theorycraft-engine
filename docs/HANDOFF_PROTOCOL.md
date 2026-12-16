@@ -18,10 +18,8 @@ PROJECT_CANON은 목표·원칙, QUALITY_POLICY는 검증·출시, ROADMAP은 �
 
 ## 4. 새 채팅용 시작 프롬프트
 
-> TFT Theorycraft Engine 프로젝트를 GitHub 정본 기준으로 읽기 전용 독립 복원하라. 저장소: degong2-code/tft-theorycraft-engine. 목표는 현재 TFT 세트 전투 규칙을 모델링하고, 특정 챔피언과 전투 조건에서 최대 기대 DPS의 합법적인 3아이템 조합 및 임의 조합의 절대/상대 DPS 차이를 계산하는 웹앱이다. 분석 기능·애드온 확장은 메인 기능 이후.
+> TFT Theorycraft Engine 프로젝트를 GitHub 정본 기준으로 읽기 전용 독립 복원하라. 저장소: degong2-code/tft-theorycraft-engine. 현 작업 브랜치와 PR을 먼저 확인하고 main만 읽어 최신 구현으로 오인하지 말라. README 및 docs/PROJECT_CANON.md, QUALITY_POLICY.md, CURRENT_STATE.md, ROADMAP.md, ENGINE_DESIGN.md, RESEARCH_PLAN.md, HANDOFF_PROTOCOL.md를 읽고 최신 인계 체크포인트 및 관련 코드/테스트/CI 로그를 실제 확인하라.
 >
-> 실제 저장소 접근 여부, 기본/작업 브랜치, HEAD, 최근 PR/이슈 확인. README 및 docs/PROJECT_CANON.md, QUALITY_POLICY.md, CURRENT_STATE.md, ROADMAP.md, ENGINE_DESIGN.md, RESEARCH_PLAN.md, HANDOFF_PROTOCOL.md 순서로 읽어라. 필요한 코드·테스트·근거 확인. 과거 채팅 추정이나 계획을 실제 구현으로 간주 금지.
->
-> 현행 패치·빌드·데이터 출처와 규칙 검증 상태, 실제 기능, 주요 결정·미완료 테스트·차단·다음 작업을 보고하라. 사용자 지시 전에는 임의 배포하지 말라. 근거·검증 우선, 패치 재현성, 합법 후보 전수 탐색, 지원 범위 투명성, 작은 수직 슬라이스 원칙 준수.
+> 목적은 현행 일반 TFT 전투 규칙 기반 한국어 조건별 최적 3신기 및 임의 조합 비교 웹앱이다. 주 대상/범위 추가/전체 총 피해와 DPS 및 별도 최적화 목적은 필수. 기존 연구와 엔진의 검증된 재사용을 유지하고 실제 현행 게임 검증과 역사적/합성 연구를 분리하라. 복원 보고 후 '진행' 지시를 기다려라. 임의 병합·배포 금지.
 
-실제 HEAD는 새 채팅에서 확인. 과거 HEAD를 최신이라고 고정하지 않는다.
+현재 고정 체크포인트: [HANDOFF_2026-12-16_AUDIT15.md](HANDOFF_2026-12-16_AUDIT15.md). 최신 상태는 CURRENT_STATE 및 실제 HEAD/PR/CI를 우선하며 체크포인트는 과거 상태의 증거이다. 이후 새 인계 시 이 링크를 갱신하고 상세 이력을 중복하지 않는다.
