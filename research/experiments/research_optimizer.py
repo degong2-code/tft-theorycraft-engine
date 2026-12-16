@@ -5,14 +5,18 @@ import unittest
 
 
 def research_search(catalog, slots, fixed, legal, assessments, scenario, seeds, evaluate,
-                    selected, *, ordered=False, verified_build=False, complete_catalog=False):
+                    selected, *, ordered=False, verified_build=False, complete_catalog=False, at_most=False):
     """All legal candidates generated internally; incomplete inputs block evaluation.
 
     Even with all evidence flags true, a finite sample ranking is not a proof of
     an expected optimum. This research API deliberately has no product-release path.
     """
     catalog, fixed, selected = tuple(catalog), tuple(fixed), tuple(selected)
+    if type(at_most) is not bool:
+        raise ValueError('at_most must be boolean')
     candidates = loadouts(catalog, slots, fixed, legal, ordered=ordered)
+    if at_most:
+        candidates = tuple(ids for k in range(len(fixed), slots) for ids in loadouts(catalog,k,fixed,legal,ordered=ordered)) + candidates
     if len(selected) > 3 or any(i not in catalog for i in selected) or not legal(selected):
         raise ValueError("invalid comparison loadout")
     if not ordered:
@@ -21,6 +25,7 @@ def research_search(catalog, slots, fixed, legal, assessments, scenario, seeds, 
     coverage = gate(candidates, assessments, scenario, verified_build=verified_build)
     selected_coverage = gate((selected,), assessments, scenario, verified_build=verified_build)
     result = {"search_coverage": coverage, "comparison_coverage": selected_coverage,
+              "slot_policy":"AT_MOST" if at_most else "EXACT",
               "complete_catalog": complete_catalog is True, "product_release_allowed": False,
               "global_expected_optimum_proven": False}
     if not (complete_catalog is True and coverage["global_optimum_allowed"]
@@ -80,6 +85,22 @@ class Tests(unittest.TestCase):
         self.assertEqual(r["status"],"RESEARCH_SAMPLE_ONLY")
         self.assertEqual(r["comparison"]["loss_dps"],-12)
         self.assertFalse(r["product_release_allowed"])
+
+    def test_at_most_nonmonotone(self):
+        def calc(ids,seed):
+            return 100 if ids==("a","a") else 10+len(ids)
+        r,_=self.run_case(at_most=True,evaluate=calc)
+        self.assertEqual(r["slot_policy"],"AT_MOST")
+        self.assertEqual(len(r["ranking"]),10)
+        self.assertEqual(r["ranking"][0][0],("a","a"))
+        exact,_=self.run_case(evaluate=calc)
+        self.assertEqual(exact["slot_policy"],"EXACT")
+        self.assertEqual(len(exact["ranking"]),4)
+        self.assertEqual(exact["ranking"][0][1],13)
+
+    def test_at_most_fixed(self):
+        r,_=self.run_case(at_most=True,fixed=("a","a"))
+        self.assertEqual({row[0] for row in r["ranking"]},{("a","a"),("a","a","a"),("a","a","b")})
 
     def test_no_candidates(self):
         r,calls = self.run_case(legal=lambda ids: not ids, selected=())

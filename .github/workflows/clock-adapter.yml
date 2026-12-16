@@ -8,6 +8,9 @@ on:
       - 'research/experiments/explicit_clock_adapter.py'
       - 'research/experiments/dynamic_clock_slice.py'
       - 'research/experiments/unified_clock_slice.py'
+      - 'research/experiments/research_optimizer.py'
+      - 'research/experiments/loadout_search.py'
+      - 'research/experiments/coverage_guard.py'
       - 'research/experiments/champion_timing_reference.py'
 permissions:
   contents: read
@@ -20,6 +23,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 research/experiments/champion_timing_reference.py
+      - run: python3 research/experiments/research_optimizer.py -v
       - name: Pinned MIT engine (selected source and fixtures)
         run: |
           set -euo pipefail

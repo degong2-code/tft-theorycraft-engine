@@ -63,10 +63,10 @@ class Unified:
         self.queue,self.sequence,self.owned=[],count(),[]
         self.trace=[]
         defs=items(unique)
-        b=build(data,s,F(0),equipped=tuple(defs[i] for i in ids),ability_id=ABILITY)
+        b=build(data,s,F(0),equipped=tuple(defs[i] for i in ids),ability_id=ABILITY,seed=seed)
         self.sim,self.actor,self.target=b.sim,b.actor,b.target
         self.sim.research_clock=self
-        # No stochastic behavior admitted here; seed parameter is audit metadata.
+        # No stochastic behavior admitted here; forward the seed anyway.
         self.seed=seed
         self.schedule(F(0),"decide")
         for t in pulses:
@@ -286,11 +286,17 @@ def main(path):
         for ids in loadouts(tuple(defs),slots,(),legal):
             rows.append({"ids":ids,**verify(data,s,pulses,life,ids,True)})
     assert len(rows)==7 and any(r["casts"]>1 for r in rows)
-    blocked=research_search(**{**args,"complete_catalog":False})
-    assert blocked["status"]=="BLOCKED_EVIDENCE" and len(calls)==3
+    upto=research_search(**{**args,'at_most':True})
+    assert upto['status']=='RESEARCH_SAMPLE_ONLY' and len(upto['ranking'])==7
+    assert upto['ranking'][0][0]==('mana','pulse') and upto['ranking'][0][1]>out['ranking'][0][1]
+    assert upto['ranking'][0][1]==max(r['dps'] for r in rows)
+    assert len(calls)==10
+    blocked=research_search(**{**args,"complete_catalog":False,"at_most":True})
+    assert blocked["status"]=="BLOCKED_EVIDENCE" and len(calls)==10
     print(json.dumps({"cases":len(fixed)+len(dyn)+len(rows)+len(calls),
       "fixed_regressions":len(fixed),"dynamic_regressions":len(dyn),"mixed_loadouts":rows,
-      "research_ranking":out["ranking"],"comparison":out["comparison"],
+      "exact_three_ranking":out["ranking"],"comparison":out["comparison"],
+      "at_most_three_ranking":upto["ranking"],"at_most_comparison":upto["comparison"],
       "incomplete_catalog_blocks":True,"scope":"historical_hypothesis_and_synthetic_items_only",
       "product_release_allowed":False,"status":"PASS"},sort_keys=True))
 

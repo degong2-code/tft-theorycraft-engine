@@ -118,7 +118,7 @@ class Clock:
         return self.trace
 
 
-def build(data, scenario, spawn, *, equipped=(), ability_id=ID):
+def build(data, scenario, spawn, *, equipped=(), ability_id=ID, seed=11):
     registry = ItemRegistry({**data.items, **{item.id:item for item in equipped}},data.config.max_items_per_unit)
     base = data.champions["TFT17_Kindred"]
     target_base = data.champions["TFT17_Poppy"]
@@ -139,7 +139,7 @@ def build(data, scenario, spawn, *, equipped=(), ability_id=ID):
     place_team([target],[(0,3)],team=1,board=board)
     cfg = replace(data.config.combat,role_mana_per_second={},damage_mana_roles=frozenset(),
         mana_lock_seconds=float(scenario.mana_lock),sudden_death_start_seconds=float(scenario.duration)+100)
-    sim = CombatSimulator([actor],[target],data,seed=11,board=board,config=cfg)
+    sim = CombatSimulator([actor],[target],data,seed=seed,board=board,config=cfg)
     return Clock(sim,actor,target,scenario,spawn)
 
 
