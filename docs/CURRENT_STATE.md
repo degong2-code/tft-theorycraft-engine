@@ -48,6 +48,8 @@
 
 - [core-engine-audit-12](../research/2026-12-16-core-engine-audit-12.md): 실제 역사적 라바돈/쇼진/대천사 3종의 사실값을 독립 구현해 unified clock/기존 MIT 효과와 연결. 구현 348adb1685900297b203dc07a2c96fd3714ee35c, 생성자 combat-start hook 수정 02a49a96e17869a589a2ffc6f5671e469185dd68, [run #7](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49725343151) success/실제 로그. 10/30초 각 20 조합 및 delta-only 1회=41 PASS. 10초 3종 부분집합 leader 라바돈×3 265.062, 30초 대천사+라바돈×2 280.902667 vs 대천사×3 280.73(근소 차이). 실제 게임/현행 추천 아님. 0.25s mana regen, AP 합산 배율/착탄 snapshot/action boundary 등 가설. 실제 research_search BLOCKED_EVIDENCE(전체 데이터/게임 미검증). 구인수/내셔/푸른 파수꾼 사실값 추가 조사, 미연결. main 미병합.
 
+- [core-engine-audit-13](../research/2026-12-16-core-engine-audit-13.md): 사용자 확정 DPS/총 피해 및 스플래시 핵심 범위. 실제 MIT 다중 대상/hex 거리/저항/피해 코어 재사용, 역사적 직스 2성 주 대상 235/인접 105(100 AP). 구현 cbd7a8422e7ba07f8ab0f8b49ce7535419933012 및 정밀도/차단 검증 cd0742a241df18741ae583cd3c7799729ac7cb26. [run #8](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49728024936) 및 [#9](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49728110718) job success/실제 로그: 신규 29회 PASS(경계 7, 10/30초 각 10개 정확히 3슬롯, 비교 2), 잘못된 입력 5개 차단, 기존 회귀 7+8 unit tests 및 14+8+39+41 실행 통과. 무장착 10초 주 732/인접2명 추가210/전체942, 비인접0. 30초 부분집합 주 대상 1위 라바돈×2+대천사 280.9027 DPS, 전체 1위 대천사×2+쇼진 412.1773 DPS(동일 배치의 전체 기준). 실제 게임 추천 아님. 간편 명시 대상/정밀 고정 배치 지원 연구, 실제 19.2/다중 유닛 이동·사망·광역 proc 미검증. 두 목적 모두 전역 탐색 차단. 정본/설계/로드맵 갱신. main 미병합.
+
 ## 확정 및 후보
 
 - 사용자 결정: Public 저장소. SHA-1 설정 권장 안내, 저장소 해시 방식 자체는 별도 검증하지 않았다.
@@ -61,11 +63,11 @@
 - 기존 Teamfight Simulator 조회 최신 커밋은 2024-03-16, README는 6.5 기준. package.json에 ISC 표기 있으나 LICENSE 및 LICENSE.md 미조회. 실제 코드/의존 권리/실행 감사 미완료. 직접 재사용 보류.
 - TFTraits 공개 모델의 타이밍 설명 및 일부 수치 확인, 실제 동일 조건 실행/게임 일치 미검증. Fight Lab WASM/자료 권리·버전 미확인. tft_rl MIT의 83개 전투 테스트 반복 통과, 자체 전수 탐색 및 native reducer/실제 dynamic item/ability hook 통합 실증. 전체 제품 엔진 채택/Set19 이전/브라우저 성능 미결정.
 - 전투 수식·타이밍·효과·상호작용 및 관측 미검증.
-- G0~G6 제품 전체 미통과. audit 01~12 참조. 실제 역사적 아이템 3종의 제한 모델 41회 PASS 및 7+8 unit tests, 14+8+39회 기존 회귀. 실제 19.2 게임 정확도 및 제품 검증 없음.
+- G0~G6 제품 전체 미통과. audit 01~13 참조. 고정 다중 대상 29회 PASS, 기존 회귀 재통과. 실제 게임 정확도/현행 데이터/제품 미검증.
 
 ## 다음 작업
 
-1. 역사적 실제 아이템 3종의 가정 민감도 및 실제 근거 검증. 공격/착탄/스킬/마나 재생·잠금·시전 admission/라바돈 중복·스냅샷의 독립 관측 확보. 근소한 DPS 차이는 순위 불확실성으로 처리.
-2. 구인수의 AS 변화와 비중첩 timing 제약을 명시적으로 해결하고 내셔의 crit 연계 마나를 검증한다. 모든 후보를 평가할 수 없으면 해당 범위의 최적화 차단. 실제 19.2 원시 자료와 게임 관측 확보 우선.
-3. 제한 범위 성능 및 UI/기술 스택 실증. 실제 전체 후보/효과/확률/게임 정확도 미확인 시 전역 최적 및 출시 금지.
-4. PR #4 검토, 라이선스/스택 ADR. main과 작업 브랜치 구별.
+1. RULE-03: 대상별 피해·주 대상/전체 목적 계약 유지. 다음 다중 적중 효과의 event identity 및 once-per-cast/once-per-target 규칙을 검증하고 범위 형태/유한 HP/사망/타겟 변경은 필요한 단계에서 확장. 현재 연구 모델의 고정 대상 전제를 유지하며 무제한 일반화 금지.
+2. 실제 아이템 3종 가정 민감도 및 현행 19.2 원시 데이터/실제 타이밍·마나·스냅샷 관측 확보. 구인수 높은 AS와 중첩 투사체 및 내셔 crit 연계 효과 검증.
+3. 제한 범위 계산 UI와 성능 실증(주 대상/추가/전체 DPS 및 총 피해, 명시 적중 수/대상별 저항, 추후 보드 배치). 전역 최적/출시 차단 유지.
+4. PR #4 검토, 스택/권리 ADR. main과 작업 브랜치 구분.
