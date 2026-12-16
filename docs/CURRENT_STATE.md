@@ -67,15 +67,17 @@
 - 기존 Teamfight Simulator 조회 최신 커밋은 2024-03-16, README는 6.5 기준. package.json에 ISC 표기 있으나 LICENSE 및 LICENSE.md 미조회. 실제 코드/의존 권리/실행 감사 미완료. 직접 재사용 보류.
 - TFTraits 공개 모델의 타이밍 설명 및 일부 수치 확인, 실제 동일 조건 실행/게임 일치 미검증. Fight Lab WASM/자료 권리·버전 미확인. tft_rl MIT의 83개 전투 테스트 반복 통과, 자체 전수 탐색 및 native reducer/실제 dynamic item/ability hook 통합 실증. 전체 제품 엔진 채택/Set19 이전/브라우저 성능 미결정.
 - 전투 수식·타이밍·효과·상호작용 및 관측 미검증.
-- G0~G6 제품 전체 미통과. audit 01~17 참조. 역사적 혼합 4종과 가설 민감도는 제한 검증. 실제 게임 정확도/현행 데이터/제품 미검증.
+- G0~G6 제품 전체 미통과. audit 01~18 참조. 역사적 혼합 4종과 가설 민감도는 제한 검증. 실제 게임 정확도/현행 데이터/제품 미검증.
 
 - [core-engine-audit-16](../research/2026-12-16-core-engine-audit-16.md): 역사적 실제 아이템 4종 통합 ShredClock 및 혼합 전수 탐색, 구현 e73df91d7b4e4241952a932f4a828d5bf616a4a7, 임의 비교/고정 슬롯 d4d6af39ed503b5db3d3b56fbe39aded85a24fe9. [run #14](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49732662320) job 153202204456 completed/success 및 원본 로그 확인. 23 unit, 기존 151 통합 재통과, 신규 harness 338회(6조건×35=210 평가, 기존 모델 126회 직접 회귀, 명시적 적중/역순 2회). EXACT20/AT_MOST35, 공허 1개 고정 EXACT10/AT_MOST15, 임의 비교 조합(고정 제약 외 포함) 검증. 10초 이질 저항 다중 대상: 주 139.185 DPS 라바돈×2+공허, 전체 194.586 DPS 라바돈+쇼진+공허. 30초 동일 저항: 대천사+라바돈+공허 전체 223.818 DPS. 최초 피해 전 MR 감소 대안은 독립 oracle만 비교, 12개 목적·조건에서 leader 불변이나 30초 이질 저항 전체 233.127 DPS로 변화; 다른 가설 민감도 미검증. 19.2 자료/관측 및 실제 게임 합법성 미확정, 전역 최적·출시 차단 유지. main 미병합.
 
 - [core-engine-audit-17](../research/2026-12-16-core-engine-audit-17.md): 4종 실제 역사적 모델의 16개 명시 가설(기준 포함, 단독 변경 13, 결합 2), 6조건×35조합 전수 민감도. 구현 52b129c83b692f29b6050d514b481b4d71711e7e, [run #15](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49735049163) job 153210020249 completed/success, 원본 로그 확인. 신규 3360 rational oracle 평가 + 1260 실제 엔진 비교 = 4620 실행(기준 및 타이밍 5종; 나머지는 oracle만), 이전 23 unit/151 통합/338 혼합 회귀 PASS. 12개 전투조건×목적 모두 적어도 한 가설에서 leader 변경. 30초 무저항 전체에서 기준 대천사×2+쇼진 최악 상대 손실 13.193%, minimax 대천사+라바돈+쇼진 7.841%; 확률/신뢰구간/실제 게임 보장 아님. 기존 TFTraits 실제 본문 확인(여전히 passive56), 공식 19.2 노트 본문 확인 및 Little Buddy Bot 한국어/영어 19.2 표 신규 접근 성공, 직스 passive50/active235/splash105와 4종/후속 아이템 툴팁 교차 확인. 원시 빌드/권리/관측은 미확인. 전역 최적·출시 차단, main 미병합.
 
+- [core-engine-audit-18](../research/2026-12-16-core-engine-audit-18.md): 역사적 모렐로노미콘 실제 upstream ON_HIT/burn/wound/HP loss 코어 재사용, max HP 명시(기존 100만 더미를 burn에 사용하지 않음), NeverReset 1초 tick/10초 refresh/target별 phase, 고정 생존 연구에서 사망 후보 차단. 구현 d815a415b9f667eb54ff39679cd3f7ee8cfc0a10, [run #16](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49736045135) job 153213254291 completed/success, 실제 로그 203130자 확인. 신규 29회 PASS(24 조합·조건, 3 copy별 경계, oracle/runtime 사망차단 2), 기존 5132 실행 회귀 PASS. 1000/2000 HP 두 대상 각 10틱=300 true damage, 상처 33%로 30 heal→20.1, 5 HP 남은 대상의 10 raw burn은 실제5 손실 후 사망/추가 피해0. 1~3 copy 동일 tick/상처 효과, 마나/AP에 따른 전체 피해 변화는 별개. 30초 고체력 가상 조건에서 모렐로 1개 전체 DPS 464.467, burn 11960; HP 재배치 시 416.467/10520. 실제 게임 추천 아님. 공허/모렐로 혼합 및 다중 burn source, 저체력 재탐색/retarget, 실게임/19.2 검증 미완. 기존 평가용 100만 HP 기본값은 비DoT 기존 harness 회귀용이며 이 경로는 실제 max HP를 필수로 요구. 전역 최적/출시 차단 유지. main 미병합.
+
 ## 다음 작업
 
-1. RULE-03: 최대 체력 기반 지속 피해. 모렐로노미콘을 우선, 기존 MIT burn/StatusEffect/hook 실제 구현 및 테스트 감사 후 실제 최대 HP와 평가용 HP, 유한 HP/과잉 피해/사망/피해 귀속/틱·refresh·비중첩 계약 수립. 기존 공통 clock에 최소 실제 아이템 수직 슬라이스 연결. 붉은 덩굴정령은 AS·피해증폭 및 중첩 제한과 함께 검증.
-2. 현행 19.2 데이터 확보 병행: Little Buddy Bot 한국어/영어 표를 새로운 공개 보조 근거 후보로 삼아 버전별 접근·field provenance·카탈로그 범위·권리 확인. 실제 한국 live/build/hotfix, 원시 timing 및 관측은 별도 검증. 공식 패치 및 표의 사실값만 적용한 제한 가설과 역사적 기준을 구분. 이전 검색 색인 반복 금지.
-3. 구인수 고공속/중첩 투사체, 내셔 치명타 연계 마나 및 확률 기대값, 일반 packet 피해 전 중복 차단 및 failure scope 확장. 순위 민감도 모듈은 재사용하고 새 메커니즘에서 필요한 가설만 추가; 무한 가설 연구 금지. 연구용 UI와 성능 실증, 전역 최적·출시 차단 유지.
+1. RULE-03 후속: 공허/모렐로 공통 상태 시간 계약 및 붉은 덩굴정령(AS·피해증폭·burn/wound 5초) 통합. pinned MIT red_buff hook 및 실제 19.1c/19.2 사실값 재확인, 동일 강도 burn의 source/지속시간 충돌 가설 및 tick phase 유지 검증. 다른 아이템과의 전수 탐색은 모든 후보 유한 HP/공속 계약 충족 조건에서만 실시. 실제 최대 HP가 낮아 사망하는 대상에 대한 타겟 전환·시전 이미 확정된 피해 처리 별도 연구; 사망 후보를 조용히 누락하지 않음.
+2. 구인수 고공속/중첩 투사체, 내셔 치명타 연계 마나 및 확률 기대값, 일반 packet 피해 전 중복 차단 및 failure scope 확장. 필요한 가설만 추가, 연구 UI와 성능 실증.
+3. 19.2 상세 데이터: Little Buddy Bot 공개 보조 표의 버전별 접근, field provenance·카탈로그 범위·권리, 한국 live/build/hotfix 및 원시 timing·실제 관측 검증. 역사적 모델과 패치 변경값 혼용 금지. 전역 최적/출시 차단 유지.
 4. PR #4 검토, 스택/권리 ADR. main과 작업 브랜치 구분.
