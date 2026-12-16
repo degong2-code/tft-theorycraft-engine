@@ -1,0 +1,20 @@
+name: Patch anchor audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/patch-anchor-audit.yml'
+      - 'research/experiments/patch_anchor_audit.py'
+      - 'research/experiments/patch_anchor_observations.json'
+permissions:
+  contents: read
+jobs:
+  anchor-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 research/experiments/patch_anchor_audit.py research/experiments/patch_anchor_observations.json
