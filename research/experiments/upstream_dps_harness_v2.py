@@ -7,6 +7,7 @@ from dataclasses import replace
 from itertools import product
 from collections import Counter
 from loadout_search import loadouts, rank, compare
+from coverage_guard import Assessment, assess_catalog, gate
 from engine import effects
 from math import isclose
 from statistics import mean, median
@@ -49,6 +50,11 @@ def main(path):
     missing = sorted({data.items[i].effect_id for i in candidates if data.items[i].effect_id
                       and not effects.is_implemented(data.items[i].effect_id, params=data.items[i].params)})
 
+    assessments = assess_catalog([data.items[i] for i in candidates], effects.is_implemented)
+    coverage = {k: gate(groups[k], assessments, Assessment('HISTORICAL_FIXTURE', 'not live'), verified_build=False) for k in range(4)}
+    assert all(not x['global_optimum_allowed'] for x in coverage.values())
+    assert coverage[3]['missing_handler_candidates'] > 0
+    # Diagnostic timings below deliberately retain incomplete candidates; never release rankings.
     # Deliberately artificial inert, high-HP target; not an actual champion.
     base = data.champions["TFT17_Poppy"]
     dummy = replace(base, traits=(), ability=None, stats=replace(
@@ -127,6 +133,9 @@ def main(path):
         "slot_counts": {k:len(v) for k,v in groups.items()},
         "ordered_counts": {k:len(v) for k,v in ordered_groups.items()},
         "fixed_constraint_checks": fixed_checks, "missing_effect_ids": missing,
+        "coverage_by_slot": {k: {"candidates":v["candidates"], "missing_handler_candidates":v["missing_handler_candidates"], "global_optimum_allowed":v["global_optimum_allowed"]} for k,v in coverage.items()},
+        "handler_present_items":sum(a.state=="HANDLER_PRESENT" for a in assessments.values()),
+        "no_declared_hook_items":sum(a.state=="NO_DECLARED_HOOK" for a in assessments.values()),
         "rejected": n*(n+1)*(n+2)//6-len(groups[3]),
         "fixture_attackers": len(champs), "seeds_per_build": len(seeds), "fixed_seconds": duration,
         "tick_seconds": dt, "trials": len(elapsed), "median_trial_ms": round(median(elapsed)*1000, 3),
