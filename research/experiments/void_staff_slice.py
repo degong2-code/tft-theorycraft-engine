@@ -35,6 +35,17 @@ def shred(ctx):
             clock.deadlines[(target.uid,status.item_index)]=(status,clock.now+5)
             clock.schedule(clock.now+5,"expire")
 
+def expire_target_statuses(target,now,*stores):
+    owned=[(store,key,status,end) for store in stores
+        for key,(status,end) in store.items() if key[0]==target.uid]
+    assert {id(status) for _,_,status,_ in owned}=={id(status) for status in target.status_effects}
+    for _,_,status,end in owned:
+        status.remaining=float(max(F(0),end-now))
+    target.tick_statuses(0)
+    for store,key,status,end in owned:
+        if end<=now:
+            del store[key]
+
 class ShredClock(SplashClock):
     """Common four-item path; only Void Staff owns target statuses here."""
     def __init__(self,data,s,ids,specs,mode="adjacent",explicit=()):
@@ -44,14 +55,7 @@ class ShredClock(SplashClock):
     def expire(self):
         super().expire()
         for target in self.targets:
-            owned=[(key,status,end) for key,(status,end) in self.deadlines.items() if key[0]==target.uid]
-            assert {id(status) for _,status,_ in owned}=={id(status) for status in target.status_effects}
-            for key,status,end in owned:
-                status.remaining=float(max(F(0),end-self.now))
-            target.tick_statuses(0)
-            for key,status,end in owned:
-                if end<=self.now:
-                    del self.deadlines[key]
+            expire_target_statuses(target,self.now,self.deadlines)
     def spell_packet(self,target,raw,label):
         # Enable only actual registered Void Staff outgoing hook in this scope.
         self.sim.deal_damage(self.actor,target,raw,DamageType.MAGIC,source_label=label,

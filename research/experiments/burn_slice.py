@@ -4,6 +4,7 @@ Historical research only. No inflated evaluation dummy for burn. Fixed-horizon
 combat requires every target to survive; lethal behavior tested separately.
 No retargeting, shields, incoming damage or other burn sources in this slice.
 """
+from dataclasses import replace
 from fractions import Fraction as F
 from math import isclose
 import json
@@ -14,13 +15,23 @@ from engine.schema import ItemDef
 from historical_item_slice import catalog,oracle
 from multi_target_slice import SplashClock,independent_adjacent
 from champion_timing_reference import historical
+from void_staff_slice import ITEM as VOID,expire_target_statuses
 
 ID="DA_Morellonomicon"
 ITEM=ItemDef(id=ID,display_name="Morellonomicon",is_component=False,category="advanced",
     stats={"health":150,"ability_power":20,"mana_regen":1},
     effect_id="item_TFT_Item_Morellonomicon",
     params={"BurnPercent":1,"BurnDuration":10,"TicksPerSecond":1,"GrievousWoundsPercent":33})
-POOL={**catalog(),"morello":ITEM}
+RED=ItemDef(id="DA_RedBuff",display_name="Red Buff",is_component=False,category="advanced",
+    stats={"attack_speed_pct":.45,"damage_amp":.03},
+    effect_id="item_TFT_Item_RapidFireCannon",
+    params={"BurnPercent":1,"Duration":5,"HealingReductionPct":33})
+POOL={**catalog(),"morello":ITEM,"void":VOID,"red":RED}
+BURN_LABELS={"morello":"morellonomicon","red":"red_buff"}
+
+def timing(s,ids):
+    period=s.period/(1+F(15*ids.count("void")+45*ids.count("red"),100))
+    return replace(s,period=period,windup=s.windup*period/s.period)
 SPECS=(((0,3),100.,100.),((0,2),0.,100.),((0,4),0.,50.),((0,0),0.,100.))
 
 class FiniteHealthBoundary(ValueError):
@@ -46,11 +57,23 @@ class BurnSimulator(CombatSimulator):
             next_tick+=1
         clock.schedule(end,"expire")
 
+    def apply_grievous_wounds(self,target,fraction,duration,source_label=""):
+        before={id(status) for status in target.status_effects}
+        super().apply_grievous_wounds(target,fraction,duration,source_label)
+        clock=self.research_clock
+        for status in target.status_effects:
+            if id(status) not in before:
+                end=clock.now+F(str(duration))
+                clock.wounds[(target.uid,id(status))]=(status,end)
+                clock.schedule(end,"expire")
+
 class BurnClock(SplashClock):
     def __init__(self,data,s,ids,specs,healths,*,allow_boundary_death=False):
         if healths is None or any(i not in POOL for i in ids):
             raise ValueError("real max HP and supported loadout required")
         self.phase={}
+        self.deadlines={}
+        self.wounds={}
         self.last=F(0)
         self.allow_boundary_death=allow_boundary_death
         self.ids=ids
@@ -63,7 +86,7 @@ class BurnClock(SplashClock):
         dt=self.now-self.last
         assert dt>=0
         for target in self.targets:
-            target.tick_statuses(float(dt))
+            expire_target_statuses(target,self.now,self.deadlines,self.wounds)
         # Every scheduled tick has its own exact event; no coarse catch-up timestamps.
         self.sim._advance_burns(float(dt))
         self.last=self.now
@@ -71,7 +94,7 @@ class BurnClock(SplashClock):
             raise FiniteHealthBoundary("target death outside fixed-survival scope")
     def spell_packet(self,target,raw,label):
         self.sim.deal_damage(self.actor,target,raw,DamageType.MAGIC,
-            source_label=label,can_crit=False,trigger_effects="morello" in self.ids)
+            source_label=label,can_crit=False,trigger_effects=any(i in self.ids for i in ("morello","red","void")))
     def advance(self,t):
         # Boundary harness only. Split at scheduled burn ticks, not ordinary actions.
         assert self.allow_boundary_death and t>=self.now
@@ -87,46 +110,62 @@ class BurnClock(SplashClock):
         self.expire()
 
 def reference(s,ids,specs,healths):
-    n=ids.count("morello")
-    trace,ap,mana=oracle(s,ids,regen_rate=ids.count("shojin")+ids.count("archangel")+n,flat_ap=20*n)
+    n,v,r=(ids.count(i) for i in ("morello","void","red"))
+    trace,ap,mana=oracle(timing(s,ids),ids,
+        regen_rate=ids.count("shojin")+ids.count("archangel")+n+v,flat_ap=20*n+35*v)
+    amp=1+F(3*r,100)
     direct=[]
+    shred_end={}
+    def hit(t,i,via,d):
+        resist=F(str(specs[i][1 if via=="auto" else 2]))
+        if via!="auto" and shred_end.get(i,F(-1))>t:
+            resist*=F(7,10)
+        direct.append((t,i,via,d*amp*100/(100+resist)))
+        if v and via!="research_passive":
+            shred_end[i]=t+5
     for t,k,d,_ in sorted(trace,key=lambda e:e[0]):
         if k not in ("attack_hit","passive_hit","cast_hit"):
             continue
         via={"attack_hit":"auto","passive_hit":"research_passive","cast_hit":"research_cast"}[k]
-        direct.append((t,0,via,d*100/(100+F(str(specs[0][1 if k=="attack_hit" else 2])))))
+        hit(t,0,via,d)
         if k=="cast_hit":
             for i,(slot,_,mr) in enumerate(specs[1:],1):
                 if independent_adjacent(slot,specs[0][0]):
-                    direct.append((t,i,"research_splash",d*105/s.active*100/(100+F(str(mr)))))
-    # Union of refresh intervals per target, tick grid anchored on first hit.
-    # Exact-expiry tick is included, subsequent application at same time starts anew.
+                    hit(t,i,"research_splash",d*105/s.active)
+    # Upstream equal-strength policy is last dispatched burn wins, duration
+    # replaced but phase retained. Wound remains strongest across statuses.
+    # Treat ordered copies explicitly; never assume permutation invariance.
     ticks=[]
     wound_end={}
-    if n:
+    burn_end={}
+    last=next((i for i in reversed(ids) if i in BURN_LABELS),None)
+    if last:
+        duration=10 if last=="morello" else 5
+        wound_duration=10 if n else 5
         for i,h in enumerate(healths):
             windows=[]
             for t,j,via,_ in direct:
                 if j!=i or via=="research_passive":
                     continue
-                wound_end[i]=t+10
+                wound_end[i]=t+wound_duration
+                burn_end[i]=t+duration
                 if windows and t<windows[-1][1]:
-                    windows[-1][1]=t+10
+                    windows[-1][1]=t+duration
                 else:
-                    windows.append([t,t+10])
-            for start,end in windows:
-                t=start+1
+                    windows.append([t,t+duration])
+            for begin,end in windows:
+                t=begin+1
                 while t<=min(end,s.duration):
-                    ticks.append((t,i,"morellonomicon",F(str(h))/100))
+                    ticks.append((t,i,BURN_LABELS[last],F(str(h))*amp/100))
                     t+=1
-    rows=sorted(direct+ticks,key=lambda e:(e[0],e[2]!="morellonomicon",e[1]))
+    rows=sorted(direct+ticks,key=lambda e:(e[0],e[2] not in BURN_LABELS.values(),e[1]))
     totals=[sum((d for _,j,_,d in rows if i==j),F(0)) for i in range(len(specs))]
     if any(d>=h for d,h in zip(totals,healths)):
         raise FiniteHealthBoundary("oracle predicts target death; no censored ranking")
-    return rows,totals,ap,mana,wound_end
+    return rows,totals,ap,mana,wound_end,burn_end,shred_end
 
 def verify(data,s,ids,specs,healths):
-    want,expected,ap,mana,wound_end=reference(s,ids,specs,healths)
+    want,expected,ap,mana,wound_end,burn_end,shred_end=reference(s,ids,specs,healths)
     c=BurnClock(data,s,ids,specs,healths)
     try:
         c.run()
@@ -136,7 +175,7 @@ def verify(data,s,ids,specs,healths):
         assert len(actual)==len(ref),(ids,actual,ref)
         for a,b in zip(actual,ref):
             assert a[:3]==b[:3] and isclose(a[3],b[3],abs_tol=.001),(ids,a,b)
-        burn=[e for e in logs if e.detail["via"]=="morellonomicon"]
+        burn=[e for e in logs if e.detail["via"] in BURN_LABELS.values()]
         assert all(e.detail["type"]=="true" and not e.detail["crit"] for e in burn)
         losses=[h-t.current_hp for h,t in zip(healths,c.targets)]
         assert all(isclose(a,float(b),abs_tol=.005) for a,b in zip(losses,expected))
@@ -146,9 +185,12 @@ def verify(data,s,ids,specs,healths):
         for i,target in enumerate(c.targets):
             active=wound_end.get(i,F(-1))>s.duration
             assert isclose(target.healing_reduction,.33 if active else 0)
-            assert (target.uid in c.sim.burns)==active
+            assert (target.uid in c.sim.burns)==(burn_end.get(i,F(-1))>s.duration)
+            assert isclose(target.derived_stats().magic_resist,specs[i][2]*(.7 if shred_end.get(i,F(-1))>s.duration else 1))
         return {"ids":ids,"seconds":float(s.duration),"max_hp":healths,"target_damage":losses,
-            "primary_dps":losses[0]/float(s.duration),"total_dps":sum(losses)/float(s.duration),
+            "primary_dps":losses[0]/float(s.duration),"splash_dps":sum(losses[1:])/float(s.duration),
+            "total_dps":sum(losses)/float(s.duration),"total_damage":sum(losses),
+            "burn_by_source":{label:sum(e.detail["hp_lost"] for e in burn if e.detail["via"]==label) for label in BURN_LABELS.values()},
             "burn_ticks":len(burn),"burn_damage":sum(e.detail["hp_lost"] for e in burn)}
     finally:
         c.sim._dispose_native_levels()

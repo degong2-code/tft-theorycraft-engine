@@ -145,6 +145,8 @@ class Unified:
                 passive_damage=float(self.s.passive)*ap/100
                 expected_loss=(ad*self.sim.mitigation_multiplier(self.target,DamageType.PHYSICAL)
                     +passive_damage*self.sim.mitigation_multiplier(self.target,DamageType.MAGIC))
+                # Static outgoing damage amplification is part of both packets.
+                expected_loss*=1+self.actor.derived_stats().damage_amp
                 assert isclose(before-self.target.current_hp,expected_loss,abs_tol=1e-5)
                 self.note("attack_hit",ad)
                 self.note("passive_hit",passive_damage)
