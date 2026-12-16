@@ -20,7 +20,7 @@ normal_item_coverage.json: 36개 일반 기본재료 조합쌍(8개 일반 재�
 
 기존 loadout_search/research_optimizer에 optional slot_cost를 도입하여 물리 점유 슬롯과 item 레코드 수를 구분. 공개 설명상 도적의 장갑 3슬롯을 표현. 일반 35종 무제한 중복+도적의 장갑 단독을 가정: EXACT3 C(37,3)+1=7771, AT_MOST0..3=8437. 실제 게임 고유 제한 및 생성된 아이템 롤 분포를 확정하지 않았으므로 실제 합법 조합 수라고 주장하지 않는다. 현재 7종 subset만 기존 research 경로로 계산 가능. 전체 candidate 구조에서 기존 gate를 실행하여 미검증 build/데이터/효과가 있는 상태에서 계산 0 및 no rank를 확인하도록 테스트 작성. 특수 슬롯을 1슬롯으로 간주하거나 EXACT3 후보에서 누락하지 않도록 공통 cost 계약. 기존 1-slot behavior 유지. 
 - 구현 f46fea5c35fcb5e650df7ffe8193be3986111265, slot-cost follow-up 63d5610b75d6221a0548cb4df2cce1f1196711f2.
-- CI #22 https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49747232767 및 #23 https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49747431798, 최종 결과 미확정. #23 research_optimizer unit step success 확인. 전체 회귀 결과 및 신규 coverage output은 실제 완료 로그 확인 후 갱신.
+- CI #22 https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49747232767 및 #23 https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49747431798, #23 job 153250346440 completed/success 원본 로그 257908자 확인. 등록 hook 36/36, historical parity7/live verified0, 42 requirement 중 6개 제한 경로 실증(5 rule+static stats). 기존 9199 회귀, 신규 optimizer unit1 및 coverage harness8: 총9208 PASS(반복 실행 포함). EXACT 7771/AT_MOST8437 구조 및 평가 호출 0, BLOCKED_EVIDENCE 확인. 별도 loadout_search unit 파일 자체 실행은 이번 CI에 포함하지 않았으며 slot-cost 기능은 optimizer/coverage 통합에서 검증. #22 최종 결과는 이 보고서에서 주장하지 않음.
 
 ## 3. 다음 확률 메커니즘 선행 감사
 
