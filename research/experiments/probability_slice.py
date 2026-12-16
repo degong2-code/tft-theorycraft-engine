@@ -76,8 +76,8 @@ def definitions(p,precision_copies,normal,critical):
           "precision":item("SYNTH_PRECISION",{},[{"kind":"precision","extra_crit_damage":.1}])}
     return defs,("mana",)+("precision",)*precision_copies
 
-def native(data,s,p,precision_copies,normal,critical,bits,splash):
-    defs,ids=definitions(p,precision_copies,normal,critical)
+def native(data,s,p,precision_copies,normal,critical,bits,splash,*,equipped=None):
+    defs,ids=definitions(p,precision_copies,normal,critical) if equipped is None else equipped
     c=ProbabilityClock(data,s,ids,SPECS,HP,definitions=defs,splash_at_100=splash)
     draw=BranchDraw(bits,p)
     try:
@@ -103,7 +103,7 @@ def native(data,s,p,precision_copies,normal,critical,bits,splash):
     finally:
         c.sim._dispose_native_levels()
 
-def oracle(s,p,precision_copies,normal,critical,bits,splash):
+def oracle(s,p,precision_copies,normal,critical,bits,splash,*,ad_factor=F(1),ap_factor=F(1),as_factor=F(1)):
     # Independent action recurrence, no core or engine scheduler calls.
     draw=BranchDraw(bits,p)
     multiplier=F(14+max(0,precision_copies-1),10)
@@ -122,6 +122,9 @@ def oracle(s,p,precision_copies,normal,critical,bits,splash):
         return draw.random()<float(p)
     # Fixed synthetic action/flight boundaries: all hits precede next decision.
     assert s.windup+s.flight+s.recovery==s.period and s.cast_effect_delay<s.cast_action
+    period=s.period/as_factor
+    windup=s.windup/as_factor
+    assert windup+s.flight<=period, "overlapping impacts outside oracle scope"
     while now<=s.duration:
         if mana>=s.mana_cost and now>=lock:
             mana-=s.mana_cost
@@ -129,22 +132,22 @@ def oracle(s,p,precision_copies,normal,critical,bits,splash):
             lock=now+s.mana_lock
             impact=now+s.cast_effect_delay
             if impact<=s.duration:
-                damage(impact,0,"research_cast",s.active,bool(precision_copies) and crit())
+                damage(impact,0,"research_cast",s.active*ap_factor,bool(precision_copies) and crit())
                 if splash:
-                    damage(impact,1,"research_splash",splash,bool(precision_copies) and crit())
+                    damage(impact,1,"research_splash",splash*ap_factor,bool(precision_copies) and crit())
             now+=s.cast_action
         else:
-            launch=now+s.windup
+            launch=now+windup
             hit=launch+s.flight
             if launch>s.duration:
                 break
             critical_hit=crit()
             if hit<=s.duration:
-                damage(hit,0,"auto",s.ad,critical_hit)
-                damage(hit,0,"research_passive",s.passive)
+                damage(hit,0,"auto",s.ad*ad_factor,critical_hit)
+                damage(hit,0,"research_passive",s.passive*ap_factor)
                 if hit>=lock:
                     mana+=s.mana_per_hit+(critical if critical_hit else normal)
-            now+=s.period
+            now+=period
     assert draw.used==len(bits)
     return tuple(events),tuple(casts),mana,tuple(float(d) for d in loss)
 
