@@ -67,7 +67,7 @@
 - 기존 Teamfight Simulator 조회 최신 커밋은 2024-03-16, README는 6.5 기준. package.json에 ISC 표기 있으나 LICENSE 및 LICENSE.md 미조회. 실제 코드/의존 권리/실행 감사 미완료. 직접 재사용 보류.
 - TFTraits 공개 모델의 타이밍 설명 및 일부 수치 확인, 실제 동일 조건 실행/게임 일치 미검증. Fight Lab WASM/자료 권리·버전 미확인. tft_rl MIT의 83개 전투 테스트 반복 통과, 자체 전수 탐색 및 native reducer/실제 dynamic item/ability hook 통합 실증. 전체 제품 엔진 채택/Set19 이전/브라우저 성능 미결정.
 - 전투 수식·타이밍·효과·상호작용 및 관측 미검증.
-- G0~G6 제품 전체 미통과. audit 01~19 참조. 역사적 혼합 4종과 가설 민감도는 제한 검증. 실제 게임 정확도/현행 데이터/제품 미검증.
+- G0~G6 제품 전체 미통과. audit 01~20 참조. 역사적 혼합 4종과 가설 민감도는 제한 검증. 실제 게임 정확도/현행 데이터/제품 미검증.
 
 - [core-engine-audit-16](../research/2026-12-16-core-engine-audit-16.md): 역사적 실제 아이템 4종 통합 ShredClock 및 혼합 전수 탐색, 구현 e73df91d7b4e4241952a932f4a828d5bf616a4a7, 임의 비교/고정 슬롯 d4d6af39ed503b5db3d3b56fbe39aded85a24fe9. [run #14](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49732662320) job 153202204456 completed/success 및 원본 로그 확인. 23 unit, 기존 151 통합 재통과, 신규 harness 338회(6조건×35=210 평가, 기존 모델 126회 직접 회귀, 명시적 적중/역순 2회). EXACT20/AT_MOST35, 공허 1개 고정 EXACT10/AT_MOST15, 임의 비교 조합(고정 제약 외 포함) 검증. 10초 이질 저항 다중 대상: 주 139.185 DPS 라바돈×2+공허, 전체 194.586 DPS 라바돈+쇼진+공허. 30초 동일 저항: 대천사+라바돈+공허 전체 223.818 DPS. 최초 피해 전 MR 감소 대안은 독립 oracle만 비교, 12개 목적·조건에서 leader 불변이나 30초 이질 저항 전체 233.127 DPS로 변화; 다른 가설 민감도 미검증. 19.2 자료/관측 및 실제 게임 합법성 미확정, 전역 최적·출시 차단 유지. main 미병합.
 
@@ -77,9 +77,12 @@
 
 - [core-engine-audit-19](../research/2026-12-16-core-engine-audit-19.md): 실제 upstream red_buff hook과 burn/wound/damage_amp/stat/HP 코어 재사용. 공허+화상의 공통 대상 상태 expiry 및 정밀 oracle, ordered loadout 검색. 구현 e39401873c2d046cedf4d516076cb57050e7ea4c, 정확 유리수 순위 48472b53a0108a2ec033f01be4be2d6879d085c7. [run #17](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49736798252) 및 [run #18](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49736866141) success, 최종 job 153215949515 원본 로그 217990자 확인. 신규 836회(830 실제 engine+독립 oracle 순열 대조, 경계4, 차단2), 기존 5161 실행 재통과. 기존 timing에서 6종 84 multiset 중 8개 overlap 불가로 전체 탐색 차단(evaluated0); red 제외 5종 56 multiset/156 순열 완전 탐색, 명시적 recovery .2s 대안에서 6종 84/259 순열 완전 탐색(10/30초 각각). 30초 기존 5종 주 대상 라바돈+모렐로+공허 315.526 DPS, 전체 대천사+모렐로+쇼진 596.730 DPS. 회복 .2초 대안 6종 전체 라바돈+붉은 버프+공허 650.287 DPS, 기존과 다른 모델. 동일 burn 강도 최신 hook의 duration/label 우선(원시 NeverReset phase 유지), 실제 engine에서 red→morello 20틱/309, morello→red 10틱/154.5(두 대상 경계); 대안 30초 2개 multiset 순서별 전체 DPS 차이9.613333. 게임에서 장착 순서가 영향을 준다는 증거 아님; 우선순위 및 burn amp 검증 필요. 실제 한국 19.2/실측/전역 최적·출시 차단 유지. main 미병합.
 
+- [core-engine-audit-20](../research/2026-12-16-core-engine-audit-20.md): 고공속/공격 진행/구인수 외부 기능 탐색 후 실제 MIT native _auto_attack/Projectile/_advance_projectiles/guinsoos_stacking_attack_speed를 직접 재사용. 선택적 action phase/flight 분리, attack-start cadence snapshot, 기존 .17+.43=.60초 기준 actor phase를 공속 비율로 스케일하는 명시 가설. 기존 기준 보존. 구현 6258a7438e46feec199344771a1de7224d7ac8c2, [run #19](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49737837314) job 153219118343 completed/success 원본 로그 231268자 확인. 신규 535회(6종 모든 259 순열×2=518, 구인수 선택 사례14, long-flight2발 동시1, native death fizzle1, legacy no-item1), 이전 5997 회귀 PASS. 이전 timing 차단 8 multiset 포함, 새 가설에서 84 multiset 전체 통과; 10/30초 최고 결과는 Audit19 .2초 대안과 동일하나 두 모델의 정확도 입증 아님. 기본 flight .17에서는 동시 비행 최대1, 인위적 flight1초에서는2. 구인수 30초 1/2/3개 AS2.24/3.78/5, 전체 DPS108.837/154.900/203.663. 구인수 포함 7종 전수는 아직 미실행. 실제 중간 공속 변경 진행률, launch/cast 취소와 mana 시점, 실측 AS cap/회복, finite HP retarget/19.2 미검증. 사용자 지시 외부 기능 폭넓은 탐색을 PROJECT_CANON v0.3, QUALITY_POLICY 및 HANDOFF_PROTOCOL 필수 게이트로 보강(8631feb72a12986fdc24a5d85e7c5dae92446b0c), [탐색 보고서](../research/2026-12-16-projectile-reuse-survey.md). 전역 최적/출시 차단, main 미병합.
+
 ## 다음 작업
 
-1. P0: 고공속 중첩 투사체 및 공격 진행. **기존 pinned MIT projectile queue/attack timing 및 관련 tests를 먼저 실제 감사·실행하여 재사용 가능한 부분을 확인**, Carson 등 권리 미확정 구현은 사실값/설계 비교만. 현재 공통 clock의 비중첩 계약이 실패하는 8 multiset을 회귀로 고정. 기존 엔진에서 재사용 불가 또는 차이 확인된 시간/진행률·snapshot·cast interrupt 부분만 최소 adapter 확장. .2초 대안은 해결책 아님. 구인수 시간별 AS +7% 누적 포함 검증. 
-2. 내셔 치명타 연계 마나·재현 가능한 확률 기대값, finite HP/retarget 및 다중 burn source/동일 강도 갱신 우선권·피해증폭/출처 의미. 기존 MIT 구현/테스트 우선 재사용. 일반 packet 피해 전 중복 차단 및 실패 범위 확장.
-3. 19.2 상세 데이터: Little Buddy Bot 공개 보조 표의 버전별 접근·field provenance·카탈로그 범위·권리, 한국 live/build/hotfix 및 원시 timing·실제 관측 검증. 역사적 모델과 패치 변경값 혼용 금지. 연구 UI와 성능 실증. 전역 최적·출시 차단 유지.
-4. PR #4 검토, 스택/권리 ADR. main과 작업 브랜치 구분.
+1. 구인수 포함 7종 부분집합의 0~3슬롯 120 multiset(정확3=84) 및 필요한 순열 완전 탐색, finite survival 및 새 시간 가설 preflight. 기존 코드 활용, 고공속/공격 진행 실측이 없으므로 기준 모델과 대안 명시. 공격 진행 중 공속 변화 처리의 실제 자료/기존 구현 탐색을 지속(이미 조사한 survey를 출발점으로 신규 근거 집중), snapshot 대비 진행률 대안에 민감도 필요한 경우만 추가. .2초 대안/선택적 actor phase 모두 현행 게임 확정값 아님.
+2. 내셔 치명타-마나 확률 상태 전이 및 기대값: 기능 구현 전 폭넓은 외부 탐색 게이트 필수. 기존 MIT crit, launch/impact, item hook 및 실제 검증 도구 직접 재사용 우선. seed 재현, 독립 exact small case 또는 Monte Carlo paired comparison의 한계, 불확실한 순위 표시.
+3. finite HP/retarget 및 다중 burn source/동일 강도 갱신 우선권·피해증폭/출처 의미, 일반 packet 피해 전 중복 차단 및 실패 범위 확장. 기존 MIT/외부 프로젝트 관련 기능 우선 검토.
+4. 19.2 상세 데이터: Little Buddy Bot 공개 보조 표의 버전별 접근·field provenance·카탈로그 범위·권리, 한국 live/build/hotfix 및 원시 timing·실제 관측 검증. 역사적 모델과 패치 변경값 혼용 금지. 연구 UI와 성능 실증. 전역 최적/출시 차단 유지.
+5. PR #4 검토, 스택/권리 ADR. main과 작업 브랜치 구분.
