@@ -87,9 +87,11 @@
 
 - Audit24: [공통 확률 메커니즘 감사](../research/2026-12-16-core-engine-audit-24.md). 기존 native crit launch/landing, Precision provider, spell damage roll, grant_mana 및 선언형 attack_mana 재사용. `probability_slice.py` 제한 합성 독립 Bernoulli/고정 AS/생존 대상의 exact prefix replay(유리수 분기 질량) 및 독립 행동 recurrence의 모든 terminal path 비교. 기존 deterministic 경로에서 stochastic data 차단. 구현 fb551854af32cc6eecc7b611c79caacb3866f2b6, [run #24](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49748151651) job 153252703227 completed/success, 원본 로그 263061자 확인. 8 합성 조건/180 terminal paths(각 actual/independent oracle 동일), native prefix attempts352+oracle352+guard2=706 신규 실행 PASS, 기존 9208 회귀 PASS, 합계9914 실행(중복 포함). 3.6초 p=.5: 정밀0/1/2 전체 기대 DPS245.833/275/285.417, 시전 시작 기대1.75. 1.6초 임계점 반례 exact243.75 DPS/기대 시전 .5 vs 평균 마나 대입287.5 DPS/기대 시전1.0, +17.9487% 과대. 독립 Bernoulli 합성 한정; actual crit 과잉 전환 미지원 확인 및 현행 실제 RNG/packet 상관 미검증. 7종 historical parity/36종 후보의 live verified0 유지. 확률적 장기/전체 조합/19.2 실게임 미검증.
 
+- Audit25 진행: [스탯 및 자원 배율 감사](../research/2026-12-16-core-engine-audit-25.md), 기존 native reducer/attribute projection/mana grant 직접 재사용. `start_stat_multiplier` (AD/AP/maxHP, additive/compound), `mana_gain_multiplier`, `initial_mana` 공통 rule; 기존 AP rule 호환. 전투 시작 full-health 및 초기 grant phase 모델 한정. 합성 24 engine/oracle 비교(동일 stat 계수/순서 permutations), invalid rule5; 구현 3f313f80b7c0d5b5a2d2705a7c1fcf1758a283a6, [run #25](https://github.com/degong2-code/tft-theorycraft-engine/actions/runs/49749118628) 결과 미확정. 실제 세트 전체 수치·규칙 승인 아님.
+
 ## 다음 작업
 
-1. Audit24 CI #24 PASS. small finite-state 정확분기 oracle을 공통 확률 메커니즘의 회귀 기준으로 유지. 실제 RNG/치명타·스킬 packet correlation/초과 치명타·마나 timing 검증. 현재 replay는 short-horizon verification용이며 전수 제품 계산법이 아님. 장기 exact state aggregation 또는 기존 통계 도구와 seed/uncertainty 비교를 실제 성능/필요성에 따라 선택. 36종 카탈로그/42 requirement 상태를 synthetic test pass로 live 승인하지 않음.
-2. 공통 stat multiplier(AD/AP/HP/자원), 조건부 스탯/피해, event stack/cap/expiry, 대상 선택 및 생존/피격/처치. 기존 MIT generic/native hooks 직접 재사용 우선, 효과 규격으로 여러 아이템 일괄 매핑. 같은 메커니즘의 조건/수치/타이밍 차이 검증, packet 피해 전 중복 차단. 기능별 폭넓은 외부 탐색 유지.
-3. 챔피언 프로필 데이터 확보/정규화 및 유형별 대표 검증(평타/마나/연속타격/범위/고정공속/특수 자원). generic으로 불가능한 예외만 제한 구현. 공격 진행률·시전 취소·타겟 전환·다중 burn source 실측/모델 선택.
-4. 19.2 상세 데이터 확보·권리·한국 live/build/hotfix, 카탈로그·필드 provenance·실제 전투 관측, 연구 UI/perf. 역사적/현행 혼용 금지. 전략가 3종 등 별도 범위 및 도적 장갑 분포 검증. PR#4 draft 검토, 스택/권리 ADR, main 미병합. 전역 최적/출시 차단.
+1. Audit25 CI #25 실제 결과 확인/수정 및 기록. 공통 multiplier rule 범위 유지, actual 19.2 modifier/stacking/source-policy 근거 및 role 조건 확인. 전투 중 max HP 변화와 현재 HP 정책은 별도 규칙 검증 필요. 36종 매핑은 아직 historical parity7/live verified0.
+2. 공통 조건부 스탯/피해 및 event stack/cap/expiry, 대상 선택, armor shred 및 생존/피격/처치. 기존 native hooks/primitive 재사용. role/target role/health predicates 및 damage packet scope, dynamic status ownership/expiry 우선. 여러 아이템 데이터로 동일 rule 검증. 신규 기능별 폭넓은 외부 탐색 유지.
+3. 확률 모델은 Audit24 short exact proof 유지. 장기 계산은 상태 집약 또는 검증 가능한 샘플 추정/uncertainty 비교 필요. 실제 crit overcap/스킬 packet correlation 및 mana source/lock 실측.
+4. 챔피언 프로필 데이터 확보/정규화 및 유형별 검증, 실제 19.2 build/hotfix·자료 권리, 타이밍 및 target retarget, 연구 UI/perf. historical/live 혼용 금지. 전략가3 및 도적의 장갑 범위/분포 확인. PR#4 draft/main 미병합, 전역 최적/출시 차단.
